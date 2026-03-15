@@ -1,0 +1,12 @@
+:host{
+  display: flex;
+  flex-direction: column;
+}
+
+.internal-content {
+  min-height: calc(100vh - 64px);
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+}
+

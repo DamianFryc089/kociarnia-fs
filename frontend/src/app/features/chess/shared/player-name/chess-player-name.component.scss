@@ -1,0 +1,59 @@
+.player-wrapper {
+  position: relative;
+  display: inline-block;
+  word-break: break-all;
+
+  .player-name {
+    font-weight: bold;
+    text-decoration: underline dotted;
+  }
+  .no-underline{
+    text-decoration: none;
+  }
+}
+
+.stats-tooltip {
+  position: fixed;
+  z-index: 10000;
+
+  transform: translate(-50%, -100%);
+
+  min-width: 100px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  padding: 12px;
+  border-radius: 8px;
+  pointer-events: none;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+
+  .tooltip-header {
+    color: var(--color-primary);
+    margin-bottom: 5px;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.2rem;
+  }
+
+  .stats-grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-items: center;
+
+    .games {
+      color: #7f9aff;
+    }
+
+    .win {
+      color: #9aff80;
+    }
+
+    .loss {
+      color: #ff8282;
+    }
+
+    .draw {
+      color: #ffee80;
+    }
+  }
+}

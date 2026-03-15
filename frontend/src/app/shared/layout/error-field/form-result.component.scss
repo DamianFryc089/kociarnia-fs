@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  background: rgba(255, 0, 0, 0.1);
+  color: #ffc3c3;
+  padding: 0.75rem;
+  border-left: 3px solid var(--color-primary-hover);
+  font-size: 0.85rem;
+}
+
+:host.success {
+  background: rgba(46, 204, 113, 0.12);
+  color: #b9f6c5;
+  border-left: 3px solid #2ecc71;
+}
+
+.response-header {
+  font-size: 1.2rem;
+}

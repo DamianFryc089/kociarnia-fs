@@ -1,0 +1,94 @@
+<div class="hero-top-bar">
+  <div class="dev-signature">
+    <span class="label">Developer:</span>
+    <strong>Damian Fryc</strong>
+  </div>
+
+  <div class="auth-section">
+    @if (isAuthenticated()) {
+      <span class="user-info">Logged in: <span class="username">{{ username() }}</span></span>
+      <button class="auth-btn" (click)="logout()">
+        <span>Logout</span>
+        <lucide-icon [img]="LogOutIcon"></lucide-icon>
+      </button>
+    } @else {
+      <span class="login-tip">Login to access personalized features:</span>
+      <button class="auth-btn" routerLink="/login">
+        <span>Login</span>
+        <lucide-icon [img]="LogInIcon"></lucide-icon>
+      </button>
+    }
+  </div>
+</div>
+
+<section class="hero">
+  <h1>Kociarnia<span class="accent">.fun</span></h1>
+  <p class="description">
+    Welcome to my digital workshop! You’re looking at a collection of chaotic ideas with plenty of cats along the way.
+    Everything is <a href="https://github.com/DamianFryc089/kociarnia-fs" target="_blank" class="gh-link">open-source on GitHub</a>,
+    so feel free to explore, enjoy testing things, and let me know what you think!
+  </p>
+</section>
+
+<div class="module-grid">
+
+  <app-feature-card
+    [mwsShout]="chessWords" [chance]=spawnChance
+    [icon]="SwordsIcon" [iconName]="'Swords'"
+    title="Chaos Chess"
+    link="/chaos-chess"
+    footerText="Test Your Luck">
+    Chess, but purely unpredictable. Custom lobbies, non-standard boards, and multi-team chaos.
+  </app-feature-card>
+
+  <app-feature-card
+    [mwsShout]="dailyCatWords" [chance]=spawnChance
+    [icon]="PawPrintIcon" [iconName]="'PawPrint'"
+    title="Daily Cat"
+    link="/daily-cat"
+    footerText="Meet Your Cat">
+    Lower your cortisol with a dose of pure cuteness.
+    A fresh, newly baked cat delivered to your screen every single day.
+  </app-feature-card>
+
+  <app-feature-card
+    [mwsShout]="catReactionsWords" [chance]=spawnChance
+    [icon]="CatIcon" [iconName]="'Cat'"
+    title="Cat Reactions"
+    link="/cat-reactions"
+    footerText="Explore Reactions">
+    Searchable database of the best cat reactions.
+    Filter by tags and save your top picks.
+  </app-feature-card>
+
+</div>
+
+<footer class="author-footer">
+  <div class="footer-content">
+    <div class="footer-bio">
+      <h4>About the Author</h4>
+      <p>I’m a Computer Science student with a weak spot for logic games and complex puzzles, which makes programming
+        the perfect playground.
+        I’m currently learning Java and Angular to power my ideas and build tools to automate the boring stuff.</p>
+    </div>
+    <div class="footer-contact">
+      <h4>Find me on</h4>
+      <div class="contact-links">
+        <a href="https://github.com/DamianFryc089" target="_blank" class="contact-item">
+          <lucide-icon [img]="githubIcon" [size]="24" class="contact-icon"></lucide-icon>
+          <span>GitHub</span>
+        </a>
+
+        <a href="mailto:damianfryc@interia.pl" class="contact-item">
+          <lucide-icon [img]="mailIcon" [size]="24" class="contact-icon"></lucide-icon>
+          <span>Contact Me</span>
+        </a>
+
+<!--        <a href="#" class="contact-item">-->
+<!--          <lucide-icon [img]="linkedInIcon" [size]="24" class="contact-icon"></lucide-icon>-->
+<!--          <span>LinkedIn</span>-->
+<!--        </a>-->
+      </div>
+    </div>
+  </div>
+</footer>

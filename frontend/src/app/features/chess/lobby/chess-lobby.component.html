@@ -1,0 +1,120 @@
+@if (lobbyState(); as state) {
+  <header class="lobby-header">
+    <div class="title-group">
+      <button (click)="changeVisibility()" class="btn-v1" [disabled]="!isOwner()">
+        {{ lobbyState()?.isPrivate ? 'Private' : 'Public' }}
+      </button>
+      @if (!isEditing()) {
+        <span class="editable-name" (click)="isEditing.set(isOwner() && true)">
+              {{ lobbyName() }}
+            </span>
+      } @else {
+        <input
+          type="text"
+          [value]="lobbyName()"
+          (input)="onNameChange($event)"
+          (blur)="isEditing.set(false)"
+          (keyup.enter)="isEditing.set(false)"
+          class="lobby-name-input"
+          maxlength="50"
+        />
+      }
+
+      <h1 class="accent">#{{ state.lobbyId }}</h1>
+    </div>
+    <button (click)="startGame()" class="btn-v1" [disabled]="teamEmpty() || !isOwner()">
+      Start Game {{ distinctPlayersInTeams() > 1 ? "" : "Solo" }}
+    </button>
+  </header>
+
+  <div class="lobby-main">
+    <div class="card-dark game-settings">
+      <div class="settings-header">
+        <h3>Game Options</h3>
+        <span>
+              <button class="btn-v1 openness-button" (click)="changeLobbyOpenness()" [disabled]="!isOwner()">
+                {{ lobbyState()?.isOpen ? 'Everyone can edit' : 'Only host can edit' }}
+              </button>
+            </span>
+      </div>
+
+
+      <select name="selectedBoardId" [(ngModel)]="selectedBoardId" (change)="onBoardChange()"
+              [disabled]="!canEditGame()">
+        @for (board of availableBoards(); track board.boardId) {
+          <option [value]="board.boardId">{{ board.name }} ({{ board.width }}x{{ board.height }})</option>
+        }
+      </select>
+
+      @if (selectedBoard(); as board) {
+        <div class="card-dark board-info">
+          <p>{{ board.description }}</p>
+          <div class="stats">
+            <span>Teams: <b>{{ board.requiredTeams }}</b></span>
+            <span>Size: <b>{{ board.width }}x{{ board.height }}</b></span>
+          </div>
+        </div>
+
+        <div class="teams-container">
+          @for (team of lobbyState()?.teams; track $index; let teamIdx = $index) {
+            <div class="card-white team-slot">
+              <h3 [style.color]="'var(--team-' + teamIdx + '-color) !important'">Team {{ teamIdx + 1 }}</h3>
+
+              <div class="team-members">
+                @for (playerId of team; track $index; let playerIdx = $index) {
+                  <div class="card-white member">
+                    <span>{{ playerIdx + 1 }}. <mws-chess-player-name [id]="playerId" [nameOnly]="true"/></span>
+                    <button class="btn-v1" (click)="removePlayerFromTeam(teamIdx, playerIdx)">×</button>
+                  </div>
+                } @empty {
+                  <p>No players yet</p>
+                }
+              </div>
+
+              <div class="add-player-form">
+
+                <select name="playerInput" #playerInput [disabled]="!canEditGame()">
+                  @for (playerId of lobbyState()?.playersInLobby; track playerId) {
+                    <option [value]="playerId">
+                      <mws-chess-player-name [id]="playerId" [nameOnly]="true"/>
+                    </option>
+                  }
+                </select>
+                <button class="btn-v1" (click)="addPlayerToTeam(teamIdx, playerInput.value)"
+                        [disabled]="!canEditGame()">
+                  +
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+      }
+    </div>
+
+    <div class="user-sidebar">
+      <div class="card-dark players-card">
+        <h3>In Lobby ({{ state.playersInLobby.length }})</h3>
+        <div class="players-container">
+          @for (playerId of state.playersInLobby; track playerId) {
+            <div class="player-in-lobby">
+              &cir;
+              <mws-chess-player-name [id]="playerId" (dblclick)="setNewOwner(playerId)"/>
+              @if (playerId === state.ownerId) {
+                - <span class="tag">HOST</span>
+              }
+            </div>
+          }
+        </div>
+
+      </div>
+      <mws-chat [messages]="chatMessages()" (sendMessage)="handleSendMessage($event)" class="chat-box"/>
+    </div>
+
+  </div>
+} @else {
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <p>Connecting...</p>
+  </div>
+}

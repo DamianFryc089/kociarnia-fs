@@ -1,0 +1,10 @@
+<div class="trails-container">
+  @for (paw of paws(); track paw.id) {
+    <div class="paw-print"
+         [style.left.px]="paw.x"
+         [style.top.px]="paw.y"
+         [style.transform]="'translate(-50%, -50%) rotate(' + (paw.angle - 45) + 'deg)'">
+      <lucide-icon [img]="pawIcon"></lucide-icon>
+    </div>
+  }
+</div>

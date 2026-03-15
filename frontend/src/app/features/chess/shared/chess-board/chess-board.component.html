@@ -1,0 +1,62 @@
+<div class="board-grid"
+     [style.grid-template-columns]="'repeat(' + displayBoard().length + ', 1fr)'"
+     [style.grid-template-rows]="'repeat(' + displayBoard()[0].length + ', 1fr)'">
+
+  @for (yIdx of [].constructor(displayBoard()[0].length); track y; let y = $index) {
+    @for (column of displayBoard(); track x; let x = $index) {
+
+      @let pos = mapDisplayToBoard()(x, y);
+      @let piece = displayBoard()[pos.x][pos.y];
+
+      <div class="square"
+           [attr.data-pos]="pos.x + '-' + pos.y"
+           [class.dark]="(pos.x + pos.y) % 2 === 0"
+           [class.selected]="selectedSquare()?.[0] === pos.x && selectedSquare()?.[1] === pos.y"
+           (click)="handleSquareClick(pos.x, pos.y)">
+
+        @if (getPieceData(piece); as pieceData) {
+          @let imageUrl = getPieceImage(pieceData.type);
+          @if (imageUrl !== null) {
+            <img
+              class="piece"
+              draggable="false"
+              ngSrc="{{imageUrl}}"
+              [attr.data-team]="pieceData.teamId"
+              (error)="handleImageError(pieceData.type)"
+              alt="{{pieceData.type}}"
+              fill/>
+          } @else {
+            <div class="piece"
+                 [attr.data-team]="pieceData.teamId">
+              {{ pieceData.type }}
+            </div>
+          }
+        }
+        <span class="coord">{{ pos.x }},{{ pos.y }}</span>
+      </div>
+    }
+  }
+</div>
+
+<div class="promotion-window" [class.hidden]="promotionInfo() == null" [class.disabled]="!promotionInfo()?.wasYourTurn">
+  @for (pieceType of promotionInfo()?.pieceTypes; track $index) {
+
+    <div class="piece-box" [style.width]="promoSize()" [style.height]="promoSize()" [class.disabled]="!promotionInfo()?.wasYourTurn"
+         (click)="handlePromotionSelected(pieceType)">
+      @let imageUrl = getPieceImage(pieceType);
+      @if (imageUrl !== null) {
+        <img
+          class="piece-prev"
+          draggable="false"
+          ngSrc="{{imageUrl}}"
+          (error)="handleImageError(pieceType)"
+          alt="{{pieceType}}"
+          fill/>
+      } @else {
+        <div class="piece-prev"
+        >{{ pieceType }}
+        </div>
+      }
+    </div>
+  }
+</div>

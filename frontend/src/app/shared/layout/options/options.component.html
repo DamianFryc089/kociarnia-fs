@@ -1,0 +1,31 @@
+<div class="control-box"
+     [class.is-dragging]="isDragging()"
+     [class.is-open]="isOpen()"
+     [class.on-left]="optionsService.optionsEdge() === 'left'"
+     [class.on-right]="optionsService.optionsEdge() === 'right'"
+     cdkDrag
+     (cdkDragEnded)="onDragEnded($event)"
+     (cdkDragStarted)="onDragStarted($event)"
+     [style.top.px]="optionsService.optionsYPosition()"
+>
+
+  <button class="open-btn" (click)="openOptions()">
+    <span>
+        <lucide-icon [img]="isOpen() ? xIcon : wrenchIcon"></lucide-icon>
+    </span>
+  </button>
+
+  @if (isOpen()) {
+    <div class="options-list">
+      <button (click)="toggleTheme()" [title]="optionsService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+          <lucide-icon [img]="optionsService.isDarkMode() ? sunIcon : moonIcon"></lucide-icon>
+      </button>
+      <button (click)="togglePaws()" [title]="optionsService.isPawsMode() ? 'Switch to Paws Mode' : 'Switch to No Paws Mode'">
+        <lucide-icon [img]="pawsIcon" [class.to-disable]="optionsService.isPawsMode()"></lucide-icon>
+      </button>
+      <button (click)="toggleLanguage()" class="lang-button" title="Change language (not implemented yet)">
+        {{optionsService.language()}}
+      </button>
+    </div>
+  }
+</div>

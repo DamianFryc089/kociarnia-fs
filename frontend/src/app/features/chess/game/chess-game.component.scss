@@ -1,0 +1,265 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  flex-grow: 1;
+  flex-direction: row;
+  gap: 10px;
+  padding: 20px;
+  min-height: 90vh;
+  justify-content: center;
+}
+
+.sidebar-left {
+  flex: 1 1 350px;
+  min-width: 350px;
+  max-height: calc(100vh - var(--header-height) - 40px);
+  display: flex;
+  flex-direction: column;
+}
+
+.seq-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+
+.player-ord {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.player-in_ord {
+  padding: 4px;
+  border-radius: 6px;
+}
+
+.current {
+  background: rgba(255, 255, 255, 0.20);
+
+  @supports (background: color-mix(in srgb, currentColor 20%, transparent)) {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+}
+
+.team-statuses {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: space-evenly;
+}
+
+.team-status {
+  padding: 6px 12px;
+  white-space: nowrap;
+  font-weight: bold;
+  flex: 0 1 auto;
+}
+
+.offer-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: space-between;
+}
+
+.offer-list {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 5px;
+}
+
+.offer-notification {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  border: 1px solid var(--color-primary);
+  padding: 8px;
+  margin-top: 6px;
+
+  position: relative;
+  z-index: 1;
+  animation: slideDown 0.5s ease-out forwards;
+
+  width: 100%;
+  justify-content: center;
+
+  .notification-text {
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+
+    .btn-v1 {
+      padding: 6px 16px;
+
+      &.accept {
+        background: green;
+      }
+    }
+  }
+}
+
+.action-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-evenly;
+}
+
+:disabled {
+  filter: saturate(0);
+}
+
+.action-button {
+  padding: 0.8rem 1rem;
+}
+
+
+.not-playing {
+  filter: grayscale(0.8);
+  font-style: italic;
+}
+
+.turn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 0.9rem;
+
+  animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-4px);
+  }
+}
+
+.main-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--header-height) - 40px);
+}
+
+.game-display {
+  min-width: 400px;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  height: min(calc(80vh - var(--header-height) - 40px), 80vw);
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.board-header {
+  text-align: center;
+  margin: 0 0 10px 0;
+  font-weight: bold;
+  font-size: 2rem;
+  .accent{
+    margin: 0;
+    color: var(--color-primary);
+  }
+}
+
+
+.game-over-overlay {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  animation: fadeIn 0.5s ease-out;
+  box-shadow: 0 0 10px black;
+}
+
+.game-over-content {
+  text-align: center;
+  padding: 40px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  cursor: default;
+
+  .winner-text {
+    color: var(--color-primary);
+    margin-bottom: 20px;
+    font-size: 2.5rem;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.winners-display {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 1rem;
+
+  mws-chess-player-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.sidebar-right {
+  flex: 3 1 350px;
+  min-width: 350px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--header-height) - 40px);
+  min-height: 400px;
+}
+
+.board {
+  transition: box-shadow 0.5s ease;
+}

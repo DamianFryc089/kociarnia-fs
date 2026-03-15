@@ -1,0 +1,40 @@
+# Maven/Gradle build output
+target
+**/target
+build
+**/build
+out
+**/out
+
+# Dependency caches/wrappers
+.mvn/wrapper/maven-wrapper.jar
+.gradle
+**/.gradle
+
+# IDE / OS
+.idea
+.vscode
+*.iml
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs
+**/logs
+
+# Git
+.git
+.gitignore
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# Docker leftovers
+docker-compose*.yml

@@ -1,0 +1,24 @@
+<div class="feature-card" [routerLink]=link()>
+
+  <div class="bg-parallax">
+    <div class="bg-pattern"
+         [style.mask-image]="'url(/icons/' + iconName() + '.svg)'"
+         [style.transform]="scrollTransform()">
+    </div>
+  </div>
+  <div class="card-content">
+    <div class="card-header">
+      <lucide-icon [img]="icon()"></lucide-icon>
+      <span>{{ title() }}</span>
+    </div>
+
+    <div class="card-body">
+      <ng-content></ng-content>
+    </div>
+
+    <div class="card-footer">
+      <span>{{ footerText() }}</span>
+      <span class="arrow">→</span>
+    </div>
+  </div>
+</div>

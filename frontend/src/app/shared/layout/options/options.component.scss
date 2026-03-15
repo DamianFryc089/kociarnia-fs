@@ -1,0 +1,134 @@
+.control-box {
+  position: fixed;
+  z-index: 9999;
+  touch-action: none;
+
+  width: 80px;
+  height: 80px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  transition: background-color 0s, transform 0s;
+
+  .open-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    transform: translateX(-35px);
+
+    background-color: var(--color-inversed);
+    color: var(--color-bg);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    transition: all var(--transition-fast);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &.on-right {
+    left: auto;
+    right: 0;
+
+    .open-btn {
+      transform: translateX(35px);
+    }
+  }
+
+  &.on-left {
+    left: 0;
+    right: auto;
+
+    .open-btn {
+      transform: translateX(-35px);
+    }
+  }
+
+  &.is-open {
+    transition: background-color 0.3s ease;
+    background: rgba(69, 69, 69, 0.85);
+    padding: 15px 5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    margin: 10px;
+
+    width: fit-content;
+    height: fit-content;
+    border-radius: 20px;
+
+    .open-btn {
+      transform: translateX(0);
+    }
+  }
+
+  &.cdk-drag-dragging {
+    .open-btn {
+      transform: scale(1.05) translateX(0);
+      cursor: grabbing;
+    }
+  }
+
+  &:not(.is-open):hover {
+    .open-btn {
+      border-color: var(--color-inversed);
+      transform: scale(1.1) rotate(10deg) translateX(0);
+      box-shadow: -3px -2px 13px var(--color-inversed);
+    }
+  }
+
+  &:not(.is-open):active {
+    .open-btn {
+      transform: scale(0.95) translateX(0);
+    }
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    width: 120px;
+    gap: 5px;
+    animation: slideIn 0.2s ease-out;
+    justify-content: center;
+
+    .lang-button{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    button {
+      background: transparent;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 15px;
+      border-radius: 50%;
+      display: flex;
+      transition: background 0.2s;
+      width: 50px;
+      height: 50px;
+
+      lucide-icon {
+        scale: 1.7;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: var(--color-primary);
+      }
+    }
+  }
+}
+
+.to-disable {
+  color: var(--color-primary);
+}

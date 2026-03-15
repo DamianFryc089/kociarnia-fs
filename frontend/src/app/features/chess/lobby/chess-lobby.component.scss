@@ -1,0 +1,181 @@
+
+:host {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  flex-grow: 1;
+}
+
+.lobby-header {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border);
+
+  .title-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+
+
+    .editable-name {
+      cursor: pointer;
+      border: none;
+      border-bottom: 2px solid var(--color-primary);
+      padding: 2px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      word-wrap: anywhere;
+
+      &:hover {
+        color: var(--color-primary);
+      }
+    }
+
+    .lobby-name-input {
+      background: transparent;
+      border: none;
+      font-size: 1.2rem;
+      padding: 6px;
+      border-bottom: 2px solid var(--color-primary);
+      width: fit-content;
+      outline: none;
+    }
+
+
+    .accent {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--color-primary);
+    }
+  }
+}
+
+.lobby-main {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-settings {
+  flex: 5 1 500px;
+  min-width: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.openness-button {
+  padding: 5px;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+select, input {
+  width: 100%;
+  background: #111;
+  color: white;
+  padding: 12px;
+  border: 1px solid var(--color-primary);
+  font-size: 1rem;
+
+  &:disabled {
+    border: 1px solid var(--color-border);
+  }
+}
+
+.board-info {
+  margin-top: 15px;
+
+  .stats {
+    display: flex;
+    gap: 20px;
+  }
+}
+
+.teams-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.team-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1 1 200px;
+  gap: 15px;
+  min-width: 250px;
+  max-height: 400px;
+
+  .team-members {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-grow: 1;
+    overflow: auto;
+
+    .member {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 8px;
+    }
+  }
+
+  .add-player-form {
+    display: flex;
+    gap: 5px;
+  }
+}
+
+.user-sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 15px;
+  flex-grow: 1;
+}
+
+.players-card {
+  flex: 1 1 200px;
+  max-height: 350px;
+  display: flex;
+  flex-direction: column;
+}
+
+.players-container {
+  overflow-y: auto;
+}
+
+
+.chat-box {
+  flex: 1 1 550px;
+  max-height: 350px;
+}
+
+
+.loading-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+}

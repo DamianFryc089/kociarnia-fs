@@ -1,0 +1,83 @@
+<div class="card-dark menu-card">
+  <h3>Join a Lobby</h3>
+  <div class="input-group">
+    <input type="text" [(ngModel)]="lobbyIdInput" placeholder="Enter lobby id (e.g., 12345)">
+    <button class="btn-v1" (click)="joinLobby(lobbyIdInput())" [disabled]="!lobbyIdInput()">
+      Join
+    </button>
+  </div>
+</div>
+
+<div class="card-dark menu-card">
+  <h3>New Game</h3>
+  <button class="btn-v1" [disabled]="!auth.isAuthenticated()" (click)="createLobby()">
+    Create Lobby
+  </button>
+  @if (!auth.isAuthenticated()) {
+    <p class="hint">Log in to create games</p>
+  }
+</div>
+
+
+<div class="card-dark menu-card">
+  <h3>Join a Game</h3>
+  <div class="input-group">
+    <input type="text" [(ngModel)]="gameIdInput" placeholder="Enter game id (e.g., 12345)">
+    <button class="btn-v1" (click)="joinGame(gameIdInput())" [disabled]="!gameIdInput()">
+      Join
+    </button>
+  </div>
+</div>
+
+<div class="card-dark menu-card">
+  <h3>Freeplay</h3>
+  <button class="btn-v1" [routerLink]="['/chaos-chess/freeplay']" [disabled]="true">
+    Play against yourself
+  </button>
+  <p class="hint">Currently not available :(</p>
+</div>
+
+<div class="card-dark menu-card list-wide ">
+  <h3>Open Lobbies</h3>
+  <div class="lobby-list">
+    @for (lobby of openLobbies(); track lobby.lobbyId) {
+      <div class="lobby-item">
+        <div class="lobby-info">
+          <span class="id">#{{ lobby.lobbyId }}</span>
+          <span class="owner">owner: <mws-chess-player-name [id]="lobby.ownerId"/></span>
+          <span class="size">{{ lobby.size }} player(s)</span>
+        </div>
+        <button class="btn-v1" (click)="joinLobby(lobby.lobbyId)" [disabled]="!auth.isAuthenticated()">
+          Join
+        </button>
+      </div>
+    } @empty {
+      <p class="empty-msg">Looking for a match? Create the first lobby and wait for opponents!</p>
+    }
+  </div>
+</div>
+
+
+<div class="card-dark menu-card list-wide about-chaos-chess">
+  <h3>About ChaosChess</h3>
+  <p>
+    Welcome to ChaosChess. Want unpredictable chess without a million openings and endless theory?
+    That’s exactly why I started building it.
+  </p>
+  <p>
+    Right now you can create several board variants with different team counts, and classic chess is fully polished.
+    You can draw, resign, or request an undo if your opponents agree. Teams can have multiple players, and turns rotate
+    based on team order.
+  </p>
+  <p>
+    You can create lobbies, play solo, with friends, or with other players, just keep the lobby public if you want
+    people to join. Lobbies and games include chat, so be respectful.
+  </p>
+  <p>
+    Mobile is supported, and everything should render properly. In the future I plan to ship a PWA so you can play
+    offline without opening a browser. Match history and freeplay are on the roadmap, plus REAL CHAOS!
+  </p>
+  <p>
+    Check back from time to time, and try it with your friends. Got ideas? Email me.
+  </p>
+</div>

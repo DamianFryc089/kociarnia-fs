@@ -1,0 +1,18 @@
+<div class="player-wrapper" (mouseenter)="updatePosition($event)" (mouseleave)="showTooltip = false">
+  <span class="player-name" [class.no-underline]="nameOnly()">{{ player()?.name || id() }}</span>
+
+  @if (!nameOnly() && showTooltip && player(); as p) {
+    <div class="stats-tooltip"
+         [style.top.px]="tooltipTop"
+         [style.left.px]="tooltipLeft">
+
+      <div class="tooltip-header">{{ p.name + ' : ' + p.id}}</div>
+      <div class="stats-grid">
+        <span class="games">Games: {{p.gamesPlayed}}</span>
+        <span class="win">Wins: {{ p.wins }}</span>
+        <span class="loss">Losses: {{ p.losses }}</span>
+        <span class="draw">Draws: {{ p.draws }}</span>
+      </div>
+    </div>
+  }
+</div>

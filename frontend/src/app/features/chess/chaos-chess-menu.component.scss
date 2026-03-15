@@ -1,0 +1,74 @@
+@use 'variables' as *;
+
+:host {
+  margin: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 5%;
+
+  @media (max-width: $size-tablet) {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+
+  input {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--color-border);
+    padding: 0.8rem;
+    color: white;
+    &:focus { border-color: var(--color-primary); outline: none; }
+  }
+}
+
+.lobby-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+
+  max-height: 500px;
+  overflow-y: auto;
+
+  .lobby-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.03);
+    padding: 10px 15px;
+
+    .lobby-info {
+      display: flex;
+      gap: 15px;
+      font-size: 0.9rem;
+      color: white;
+      .id{
+        font-size: 1rem;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 10px;
+}
+
+.list-wide {
+  grid-column: 1 / -1;
+}
+
+
+.about-chaos-chess {
+  p:last-child {
+    margin-bottom: 0;
+  }
+}

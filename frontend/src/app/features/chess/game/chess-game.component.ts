@@ -1,0 +1,307 @@
+import {
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  signal,
+  Signal,
+  ViewChild,
+  WritableSignal
+} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {AuthService} from '../../../core/services/auth.service';
+import {take} from 'rxjs';
+import {AvailableBoard} from '../../../core/models/chess/chess-lobby.models';
+import {isPlatformBrowser} from '@angular/common';
+import {ChessGameWsService} from '../../../core/services/chess/chess-game-ws.service';
+import {FormsModule} from '@angular/forms';
+import {ChatMessageIn, ChatMessageOut} from '../../../core/models/chess/chess-chat.models';
+import {ChatComponent} from '../shared/chat/chat.component';
+import {
+  ActionRequest,
+  ActionResult,
+  GameInfo,
+  GameOutcome,
+  GameStateValue,
+  OfferResponse,
+  OfferType,
+  TeamState
+} from '../../../core/models/chess/chess-game-ws.models';
+import {ChessBoardService} from '../../../core/services/chess/chess-board.service';
+import {ChessBoardComponent} from '../shared/chess-board/chess-board.component';
+import {ChessPlayerNameComponent} from '../shared/player-name/chess-player-name.component';
+import {HandshakeIcon, LucideAngularModule} from 'lucide-angular';
+
+@Component({
+  selector: 'mws-chess-game',
+  imports: [
+    FormsModule,
+    ChatComponent,
+    ChessBoardComponent,
+    ChessPlayerNameComponent,
+    LucideAngularModule
+  ],
+  templateUrl: './chess-game.component.html',
+  standalone: true,
+  styleUrl: './chess-game.component.scss',
+})
+export class ChessGameComponent implements OnInit, OnDestroy {
+
+  private readonly auth = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly wsService = inject(ChessGameWsService);
+  private readonly boardService = inject(ChessBoardService)
+  private readonly platformId = inject(PLATFORM_ID);
+  protected readonly HandshakeIcon = HandshakeIcon;
+  gameId = signal<number | null>(null)
+  chatMessages = signal<ChatMessageOut[]>([]);
+  gameInfo: WritableSignal<GameInfo | undefined> = signal(undefined);
+  gameState: WritableSignal<GameStateValue | undefined> = signal(undefined);
+  boardInfo: WritableSignal<AvailableBoard | undefined> = signal(undefined);
+  offers: WritableSignal<OfferResponse[]> = signal([]);
+  drawWaiting = signal(false)
+  undoWaiting = signal(false);
+
+  // Board Rotation
+  manualRotation = signal<number | undefined>(undefined)
+  canRotateBoard = computed<boolean>(() => {
+    const gameState = this.gameState();
+    if (gameState == null) return false;
+    return gameState.board.at(0)?.length == gameState.board.length;
+  })
+
+  boardRotateValue = computed<0 | 1 | 2 | 3>(() => {
+    const manualRotation = this.manualRotation();
+    if (manualRotation != undefined) return (manualRotation % 4) as 0 | 1 | 2 | 3;
+    const gameState = this.gameState();
+    const gameInfo = this.gameInfo();
+    const currentPlayerId = this.auth.currentUser()?.id;
+
+    if (!gameState || !gameInfo || !currentPlayerId) return 0;
+    if (gameState.board.at(0)?.length !== gameState.board.length) return 0;
+
+    const teamId = gameInfo.turnOrder.find(p => p.playerId === currentPlayerId)?.teamId;
+    if (teamId == null) return 0;
+    return (teamId % 4) as 0 | 1 | 2 | 3;
+  });
+
+  isPlaying = computed<boolean>(() => {
+    const currentPlayerId = this.auth.currentUser()?.id;
+    const turnOrder = this.gameInfo()?.turnOrder;
+    if (currentPlayerId == null || turnOrder == null) return false;
+    return turnOrder.some(member => member.playerId === currentPlayerId);
+  })
+
+  yourTeamTurn = computed<number | null>(() => {
+    const gameState = this.gameState();
+    const gameInfo = this.gameInfo();
+    if (gameState === undefined || gameState.gameState === "OVER" || gameInfo === undefined)
+      return null;
+    const currentPlayer = gameInfo.turnOrder.at(gameState.turnPointer)
+    if (currentPlayer == null)
+      return null;
+    const thisPlayerId = this.auth.currentUser()?.id;
+    if (thisPlayerId == null) return currentPlayer.teamId; // spectator
+
+    return currentPlayer.playerId === thisPlayerId ? currentPlayer.teamId : null;
+  })
+
+  showOverlay = signal(true);
+  winners: Signal<{ state: TeamState, winners: number[] } | undefined> = computed(() => {
+    const teamInfos = this.gameInfo()?.teams;
+    if (teamInfos == null) return undefined;
+    let state: TeamState = "PLAYING";
+    if (teamInfos.some(t => t.status === 'WON')) {
+      state = 'WON';
+    } else if (teamInfos.some(t => t.status === 'DREW')) {
+      state = 'DREW';
+    }
+    if (state == "PLAYING") return undefined;
+    const winners = teamInfos
+      .filter(team => team.status === state)
+      .flatMap(team => team.players);
+
+    const distinctWinners = Array.from(new Set(winners));
+    return {state, winners: distinctWinners};
+  });
+
+  @ViewChild(ChessBoardComponent) boardComponent!: ChessBoardComponent;
+
+  ngOnInit() {
+    const gameId = this.route.snapshot.paramMap.get('id');
+
+    if (isPlatformBrowser(this.platformId) && gameId) {
+      this.gameId.set(Number(gameId));
+      this.wsService.connect(gameId);
+
+      this.wsService.offer$.subscribe(offer => {
+        const playerId = this.auth.currentUser()?.id;
+        if (playerId == null) return;
+
+        let offerWaiting;
+        if (offer.type == "DRAW") offerWaiting = this.drawWaiting;
+        if (offer.type == "UNDO") offerWaiting = this.undoWaiting;
+        if (offerWaiting == null) return; // Other not rendered
+
+        switch (offer.offerResult) {
+          case "STARTED":
+            offerWaiting.set(true);
+            if (playerId != offer.playerId)
+              this.offers.set([...this.offers(), offer]);
+            break;
+          case "ADDED":
+            offerWaiting.set(true);
+            break;
+          case "ACCEPTED":
+            offerWaiting.set(false);
+            break;
+          case "REJECTED":
+            offerWaiting.set(false);
+            break;
+          case "DUPLICATE":
+            console.warn("Duplicate offer not allowed")
+            break;
+          case "NOT_ALLOWED":
+            console.warn("Not allowed action")
+            break;
+        }
+      });
+
+      this.wsService.gameInfo$.subscribe(gameInfo => {
+        this.gameInfo.set({
+          ...gameInfo,
+          turnOrder: [...gameInfo.turnOrder]
+        });
+        const state = this.gameState();
+        if (state == null) return;
+        this.gameState.set({...state, turnPointer: this.getNextTurnPointer(state?.turnPointer)});
+        this.boardService.getBoard(gameInfo.boardId).pipe(take(1)).subscribe(res => {
+          this.boardInfo.set(res);
+        });
+      });
+
+      this.wsService.onError$.subscribe(() => {
+        this.router.navigate(['/chaos-chess']).then(r => r);
+      });
+
+      this.wsService.endGame$.subscribe(outcome => this.updateTeams(outcome));
+
+
+      this.wsService.gameState$.subscribe(gameState => {
+        this.gameState.set(gameState);
+      });
+
+      this.wsService.moves$.subscribe(async moveResult => {
+        await this.handleMoveUpdate(moveResult)
+      });
+
+      this.wsService.chatMessages$.subscribe(msg => {
+        this.chatMessages.update(msgs => [...msgs, msg]);
+      });
+    }
+  }
+
+  async handleMoveUpdate(moveResult: ActionResult) {
+    if (moveResult.status == "MOVE_REJECTED" || !moveResult.changes) {
+      console.error('Move rejected by server:', moveResult.message);
+      return;
+    }
+
+    this.gameState.update(value => {
+        const seqMembers = this.gameInfo()?.turnOrder;
+        if (!value || seqMembers == undefined) return value;
+        return {
+          ...value,
+          currentTurn: value.currentTurn + 1,
+          turnPointer: moveResult.status == "NEED_PROMOTION" ? value.turnPointer : this.getNextTurnPointer(value.turnPointer + 1)
+        };
+      }
+    );
+
+    const wasYourTurn: boolean = moveResult.performerId == this.auth.currentUser()?.id;
+    await this.boardComponent.setChanges(moveResult.changes, wasYourTurn);
+  }
+
+  getNextTurnPointer(next: number): number {
+    const seqMembers = this.gameInfo()?.turnOrder;
+    if (seqMembers == undefined) return next;
+    let newTurnPointer = next % seqMembers.length;
+    while (!seqMembers.at(newTurnPointer)!.playing) {
+      newTurnPointer = (newTurnPointer + 1) % seqMembers.length
+    }
+    return newTurnPointer;
+  }
+
+  handleSendMessage(message: ChatMessageIn) {
+    this.wsService.sendChatMessage(message);
+    if (message.type == "ENEMY") {
+      const playerId = this.auth.currentUser()?.id;
+      if (playerId == null) return;
+      const selfMessage: ChatMessageOut = {...message, from: playerId};
+      this.chatMessages.update(msgs => [...msgs, selfMessage])
+    }
+  }
+
+  updateTeams(outcome: GameOutcome) {
+    const currentInfo = this.gameInfo();
+    if (!currentInfo) return;
+
+    const updatedTeams = currentInfo.teams.map(team => {
+      let newStatus = team.status;
+      if (outcome.teamsWon.includes(team.teamId))
+        newStatus = 'WON';
+      else if (outcome.teamsLostThisTurn.includes(team.teamId))
+        newStatus = 'LOST';
+      else if (outcome.teamsDrew.includes(team.teamId))
+        newStatus = 'DREW';
+      return {...team, status: newStatus};
+    });
+    const updatedPlayerOrder = currentInfo.turnOrder.map(turnOrderEntry => {
+      if (outcome.teamsLostThisTurn.includes(turnOrderEntry.teamId))
+        return {...turnOrderEntry, playing: false}
+      return turnOrderEntry
+    })
+
+    this.gameInfo.set({
+      ...currentInfo,
+      teams: updatedTeams,
+      turnOrder: updatedPlayerOrder
+    });
+
+    const gameState = this.gameState();
+    if (!gameState) return;
+    this.gameState.set(
+      {
+        ...gameState,
+        gameState: outcome.gameFinished ? "OVER" : "RUNNING",
+        turnPointer: this.getNextTurnPointer(gameState.turnPointer)
+      });
+  }
+
+  makeAction(actionRequest: ActionRequest) {
+    const state = this.gameState()?.gameState;
+    if (state == undefined || state === "OVER" || !this.isPlaying()) return;
+    this.wsService.sendAction(actionRequest);
+  }
+
+
+  protected handleOffer(selectedOffer: OfferResponse, rejected: boolean) {
+    this.offers.update(prevOffers => prevOffers.filter(offer =>
+      offer.type !== selectedOffer.type ||
+      offer.playerId !== selectedOffer.playerId ||
+      offer.offerResult !== selectedOffer.offerResult
+    ));
+    this.wsService.handleOffer({type: selectedOffer.type, isRejection: rejected});
+  }
+
+  protected createOffer(offerType: OfferType) {
+    this.wsService.handleOffer({type: offerType, isRejection: false});
+  }
+
+  ngOnDestroy() {
+    this.wsService.disconnect();
+  }
+}

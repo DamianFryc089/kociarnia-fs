@@ -1,0 +1,32 @@
+.trails-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+.paw-print {
+  position: absolute;
+  opacity: 0.6;
+  color: var(--color-primary);
+  animation: fadeOut 1s forwards ease-in;
+  filter: drop-shadow(0 0 5px rgba(var(--color-primary-rgb), 0.3));
+
+  svg {
+    display: block;
+  }
+}
+
+@keyframes fadeOut {
+  0% {
+    opacity: 0.8;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}

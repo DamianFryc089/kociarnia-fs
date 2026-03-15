@@ -1,0 +1,31 @@
+<header class="main-header">
+
+  <button class="btn-v1 btn-back" (click)="routeBack()">
+    <lucide-icon [img]="backArrow" class="arrow-icon"></lucide-icon>
+  </button>
+
+  <div class="logo" routerLink="/">
+    {{ headerService.title() }}<span class="accent">.fun</span>
+  </div>
+
+  <div class="user-section">
+    @if (authService.authReady()) {
+      @if (authService.isAuthenticated()) {
+        <span class="auth-text">
+        <span class="welcome-text">Hello, </span>
+        <span class="user-name"
+              [class.admin-highlight]="authService.isAdmin()">{{ authService.currentUser()?.username }}</span>
+      </span>
+        <button class="btn-v1" (click)="authService.logout()">
+          <span class="swap-icon"><lucide-icon [img]="LogOutIcon"></lucide-icon></span>
+          <span class="swap-text">Logout</span>
+        </button>
+      } @else {
+        <button class="btn-v1" routerLink="/login" [queryParams]="{ returnUrl: currentUrl }">
+          <span class="swap-icon"><lucide-icon [img]="LogInIcon"></lucide-icon></span>
+          <span class="swap-text">Login</span>
+        </button>
+      }
+    }
+  </div>
+</header>

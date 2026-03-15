@@ -1,0 +1,136 @@
+<aside class="sidebar-left">
+  <div class="seq-card card-dark">
+    <h3>PLAYER ORDER</h3>
+    <div class="player-ord">
+      @for (player of gameInfo()?.turnOrder; track $index) {
+
+          <mws-chess-player-name [id]="player.playerId" [nameOnly]="!player.playing"
+                                 [style.color]="'var(--team-' + player.teamId + '-color)'"
+                                 class="player-in_ord"
+                                 [class.not-playing]="!player.playing"
+                                 [class.current]="$index === gameState()?.turnPointer && gameState()?.gameState !== 'OVER'"/>
+        @if (!$last) {&ngsp;&rArr;&ngsp;}
+      }
+    </div>
+    <h4>Turn: {{ gameState()?.currentTurn }}</h4>
+  </div>
+
+  <div class="card-dark">
+    <h3>Teams</h3>
+    <div class="team-statuses">
+      @for (team of gameInfo()?.teams; track team.teamId) {
+        <div class="team-status" [style.color]="'var(--team-' + team.teamId + '-color)'">
+          {{ team.teamId + 1 }} : {{ team.status }}
+          @if (team.time) {
+            - {{ team.time }}
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="offer-container card-dark">
+    <h3>Offers:</h3>
+    <div class="offer-list">
+      @for (offer of offers(); track $index) {
+        <div class="offer-notification">
+          <div class="notification-text">
+            <lucide-icon [img]="HandshakeIcon"/>
+            Player
+            <mws-chess-player-name [id]="offer.playerId" [nameOnly]="true"/>
+            proposes a {{ offer.type.toLowerCase() }}!
+          </div>
+          <div class="actions">
+            <button (click)="handleOffer(offer, false)" class="btn-v1 offer-button accept">Accept
+            </button>
+            <button (click)="handleOffer(offer, true)" class="btn-v1 offer-button decline">Decline
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="action-bar card-dark">
+    <button class="btn-v1 action-button" (click)="createOffer('UNDO')"
+            [disabled]="undoWaiting() ||
+                        gameState()?.gameState == 'OVER' ||
+                        gameState()?.currentTurn == 0 ||
+                        !isPlaying()">
+      Undo
+    </button>
+
+    <button class="btn-v1 action-button" (click)="createOffer('RESIGN')"
+            [disabled]="gameState()?.gameState == 'OVER' ||
+                        gameState()?.currentTurn == 0 ||
+                        yourTeamTurn() == null ||
+                        !isPlaying()">
+      Resign
+    </button>
+
+    <button class="btn-v1 action-button" (click)="createOffer('DRAW')"
+            [disabled]="drawWaiting() ||
+                        gameState()?.gameState == 'OVER' ||
+                        gameState()?.currentTurn == 0 ||
+                        !isPlaying()">
+      Draw
+    </button>
+    <button class="btn-v1 action-button" (click)="manualRotation.set(((manualRotation() ?? 0 )+ 1) % 4)"
+            [disabled]="!canRotateBoard()">Rotate
+    </button>
+  </div>
+
+</aside>
+
+<main class="card-dark main-content">
+  <div class="board-header">
+    {{ gameInfo()?.gameName }} <span class="accent">#{{ gameId() }}</span>
+  </div>
+  <div class="game-display">
+
+    @if (gameState()?.board; as board) {
+      @let playerTurn = yourTeamTurn();
+      <mws-chess-board class="board" [boardInput]="board" [attr.data-team]="yourTeamTurn()"
+                       [boardRotation]="boardRotateValue()"
+                       [style.box-shadow]="'0 0 15px var(--team-' + playerTurn + '-color)'"
+                       [style.border-color]="'var(--team-' + playerTurn + '-color)'"
+                       (actionRequest)="makeAction($event)"/>
+
+
+      @let endInfo = winners();
+      @if (endInfo != undefined && showOverlay()) {
+        <div class="game-over-overlay" (click)="showOverlay.set(false)">
+          <div class="game-over-content">
+
+            <h2 class="winner-text">
+              @if (endInfo.winners.length > 1) {
+                PLAYERS
+              } @else {
+                PLAYER
+              } {{ endInfo.state }}
+            </h2>
+
+            <div class="winners-display">
+              @for (player of endInfo.winners; track player) {
+                <mws-chess-player-name [id]="player" [nameOnly]="true"/>
+              }
+            </div>
+
+          </div>
+        </div>
+      }
+
+    } @else {
+      <div class="loading-screen">
+        <div class="spinner"></div>
+        <p>Connecting...</p>
+      </div>
+    }
+  </div>
+</main>
+
+<aside class="sidebar-right">
+  <mws-chat [availableChannels]="['GLOBAL','TEAM','ENEMY']" [messages]="chatMessages()"
+            (sendMessage)="handleSendMessage($event)" [disabled]="!isPlaying()"/>
+</aside>
+

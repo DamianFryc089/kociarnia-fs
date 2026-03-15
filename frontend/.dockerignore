@@ -1,0 +1,36 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Build outputs
+dist
+**/dist
+.angular
+**/.angular
+out-tsc
+coverage
+
+# Tooling caches/logs
+.npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE / OS
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Env files (keep templates if needed)
+.env
+.env.*
+!.env.example
+
+# Docker files not needed in context (optional)
+docker-compose*.yml

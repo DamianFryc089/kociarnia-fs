@@ -1,0 +1,17 @@
+@if (error(); as errorResponse) {
+  <span class="response-header">{{ errorResponse.message }}</span>
+  <div class="details-box">
+    @if (Array.isArray(errorResponse.details)) {
+      <ul>
+        @for (detail of errorResponse.details; track $index) {
+          <li>{{ detail }}</li>
+        }
+      </ul>
+    } @else {
+      {{ errorResponse.details }}
+    }
+  </div>
+}
+@if (success(); as successResponse) {
+  <span class="response-header">{{successResponse}}</span>
+}

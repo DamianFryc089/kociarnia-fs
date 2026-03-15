@@ -1,0 +1,108 @@
+@use 'variables' as *;
+
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+  padding: 0 2.5vw;
+  height: var(--header-height);
+  background-color: var(--color-secondary-whiter);
+  border-bottom: 2px solid var(--color-secondary);
+
+  .btn-back {
+    .arrow-icon {
+      transition: transform var(--transition-slow);
+      animation: none;
+      scale: 1.5;
+    }
+
+    &:not(:hover) .arrow-icon {
+      animation: none;
+    }
+
+    &:hover {
+      .arrow-icon {
+        animation: slide 2s infinite linear;
+      }
+    }
+
+    @keyframes slide {
+      0% {
+        transform: translateX(0px);
+      }
+      30% {
+        transform: translateX(-3px);
+      }
+      80% {
+        transform: translateX(2px);
+      }
+      100% {
+        transform: translateX(0px);
+      }
+    }
+  }
+
+
+  .logo {
+    cursor: pointer;
+    color: var(--color-text-inverted);
+    font-size: min(2rem, 5vw);
+
+    font-weight: 800;
+    font-family: var(--font-logo);
+    letter-spacing: -2px;
+    margin: 0;
+
+    .accent {
+      color: var(--color-primary);
+    }
+  }
+
+  h1 {
+    font-size: 4.5rem;
+    font-weight: 900;
+    font-family: var(--font-logo);
+    letter-spacing: -2px;
+    margin: 0;
+
+    .accent {
+      color: var(--color-primary);
+    }
+  }
+
+  .user-section {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    min-width: 0;
+
+    .auth-text{
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .welcome-text {
+      color: var(--color-text-inverted);
+
+      @media (max-width: $size-tablet){
+        display: none;
+      }
+    }
+
+    .user-name{
+      font-weight: 600;
+      font-size: 1.2rem;
+      color: var(--color-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &.admin-highlight {
+        font-style: italic;
+        text-shadow: 0 0 8px rgba(var(--color-primary-rgb), 0.5);
+      }
+    }
+  }
+
+}
