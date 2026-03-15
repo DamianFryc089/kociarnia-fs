@@ -9,6 +9,8 @@ gaming systems.
 The crown jewel of this workshop is **ChaosChess** - a platform designed for those who want to experience chess without
 the burden of endless theory, focusing instead on unpredictable variants and multi-team chaos.
 
+The project is hosted and available at `https://kociarnia.fun/`.
+
 ## Project Structure & Architecture
 
 The project is designed with a clear separation between server-side logic and the client interface, utilizing a modular
