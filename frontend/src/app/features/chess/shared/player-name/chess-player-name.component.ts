@@ -24,6 +24,15 @@ export class ChessPlayerNameComponent {
 
 
   constructor() {
+    this.playerService.dataUpdated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        const updatedData = this.playerService.playersCache[String(this.id())];
+        if (updatedData) {
+          this.player.set(updatedData);
+        }
+      });
+
     afterNextRender(() => {
       this.loadPlayerData();
     });
@@ -39,15 +48,6 @@ export class ChessPlayerNameComponent {
       this.player.set(cached);
     }
     this.playerService.loadPlayer(String(currentId));
-
-    this.playerService.dataUpdated$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        const updatedData = this.playerService.playersCache[currentId];
-        if (updatedData) {
-          this.player.set(updatedData);
-        }
-      });
   }
 
   updatePosition(event: MouseEvent) {

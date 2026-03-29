@@ -52,3 +52,5 @@ services:
 
 volumes:
     postgres_data:
+        external: true
+        name: kociarnia_postgres_data

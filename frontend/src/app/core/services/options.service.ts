@@ -30,11 +30,7 @@ export class OptionsService {
         localStorage.setItem('optionsYPosition', this.optionsYPosition().toString());
         localStorage.setItem('optionsEdge', this.optionsEdge());
 
-        if (this.isDarkMode()) {
-          document.body.classList.add('dark-theme');
-        } else {
-          document.body.classList.remove('dark-theme');
-        }
+        document.body.classList.toggle('light-theme', !this.isDarkMode());
       });
     }
   }

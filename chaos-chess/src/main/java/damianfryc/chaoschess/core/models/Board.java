@@ -14,6 +14,8 @@ public class Board {
     @Getter
     private final int id;
     @Getter
+    private final int seed;
+    @Getter
     private final int width;
     @Getter
     private final int height;
@@ -22,7 +24,12 @@ public class Board {
     private final Map<Integer, Piece> pieces = new HashMap<>();
 
     public Board(int id, int width, int height) {
+        this(id, 0, width, height);
+    }
+
+    public Board(int id, int seed, int width, int height) {
         this.id = id;
+        this.seed = seed;
         this.width = width;
         this.height = height;
         this.grid = new Piece[width][height];

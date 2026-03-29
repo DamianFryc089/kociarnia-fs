@@ -1,6 +1,6 @@
-import {Component, computed, inject, OnDestroy, OnInit, PLATFORM_ID, signal} from '@angular/core';
+import {ApplicationRef, Component, computed, inject, OnDestroy, OnInit, PLATFORM_ID, signal} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {CommonModule, isPlatformBrowser} from '@angular/common';
+import {isPlatformBrowser} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ChessLobbyWsService} from '../../../core/services/chess/chess-lobby-ws.service';
 import {AvailableBoard} from '../../../core/models/chess/chess-lobby.models';
@@ -11,11 +11,12 @@ import {LobbyChangeRequest, LobbyResponse} from '../../../core/models/chess/ches
 import {ChatMessageIn, ChatMessageOut} from '../../../core/models/chess/chess-chat.models';
 import {ChessBoardService} from '../../../core/services/chess/chess-board.service';
 import {ChessPlayerNameComponent} from '../shared/player-name/chess-player-name.component';
+import {LobbyBoardConfigComponent} from './lobby-board-config/lobby-board-config.component';
 
 @Component({
   selector: 'mws-chess-lobby',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChatComponent, ChessPlayerNameComponent],
+  imports: [FormsModule, ChatComponent, ChessPlayerNameComponent, LobbyBoardConfigComponent],
   templateUrl: './chess-lobby.component.html',
   styleUrl: './chess-lobby.component.scss'
 })
@@ -26,6 +27,7 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
   private readonly boardService = inject(ChessBoardService)
   protected readonly auth = inject(AuthService)
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly appRef = inject(ApplicationRef);
   private errorDisconnectSub: Subscription | undefined = undefined;
 
   lobbyState = signal<LobbyResponse | undefined>(undefined);
@@ -38,13 +40,7 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
 
 
   availableBoards = signal<AvailableBoard[]>([])
-
-  selectedBoard = computed(() => {
-    const state = this.lobbyState();
-    if (state == null) return;
-    let board = this.availableBoards().find(b => b.boardId === state.boardId);
-    return board ?? undefined;
-  });
+  selectedBoard = signal<AvailableBoard | undefined>(undefined);
 
   isOwner = computed(() => {
     const currentUserId = this.auth.currentUser()?.id;
@@ -86,10 +82,12 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
         this.lobbyState.set(state);
         this.lobbyName.set(state.name);
         this.selectedBoardId = state.boardId;
+        this.syncSelectedBoard();
       });
 
       this.boardService.getAvailableBoards().subscribe(res => {
         this.availableBoards.set(res.boards);
+        this.syncSelectedBoard();
       });
 
       this.wsService.chatMessages$.subscribe(msg => {
@@ -138,20 +136,27 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
     });
   }
 
-  onBoardChange() {
+  onBoardChange(board: AvailableBoard) {
     const state = this.lobbyState();
     if (state == null) return;
 
     const canModify = this.isOwner() || state.isOpen;
     if (!canModify) return;
 
-    const boardId = Number(this.selectedBoardId);
-    const board = this.availableBoards().find(b => b.boardId === boardId);
+    this.selectedBoardId = board.boardId;
+    this.selectedBoard.set(board);
+    const newTeams = Array.from({length: board.requiredTeams}, () => [] as number[]);
+    this.syncLobbyChange({boardId: board.boardId, boardSeed: 0, teams: newTeams});
+  }
 
-    if (board) {
-      const newTeams = Array.from({length: board.requiredTeams}, () => [] as number[]);
-      this.syncLobbyChange({boardId: board.boardId, teams: newTeams});
-    }
+  onSeedChange(boardSeed: number) {
+    const state = this.lobbyState();
+    if (state == null) return;
+
+    const canModify = this.isOwner() || state.isOpen;
+    if (!canModify || boardSeed === state.boardSeed) return;
+
+    this.syncLobbyChange({boardSeed});
   }
 
   addPlayerToTeam(teamIndex: number, playerIdVal: string) {
@@ -195,12 +200,18 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
     const request: LobbyChangeRequest = {
       isPrivate: overrides.isPrivate ?? state.isPrivate,
       boardId: overrides.boardId ?? state.boardId,
+      boardSeed: overrides.boardSeed ?? state.boardSeed,
       teams: overrides.teams ?? state.teams,
       ownerId: overrides.ownerId ?? state.ownerId,
       name: overrides.name ?? state.name,
       isOpen: overrides.isOpen ?? state.isOpen
     };
     this.wsService.sendLobbyChange(request);
+  }
+
+  private syncSelectedBoard() {
+    const board = this.availableBoards().find(b => b.boardId === Number(this.selectedBoardId));
+    this.selectedBoard.set(board);
   }
 
   handleSendMessage(message: ChatMessageIn) {

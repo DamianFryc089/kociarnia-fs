@@ -1,7 +1,7 @@
-import {effect, inject, Injectable, signal} from '@angular/core';
+import {afterNextRender, effect, inject, Injectable, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {bufferTime, filter, Subject} from 'rxjs';
-import {PlayerData} from '../../models/chess/chess-player.models';
+import {OnlineCountValue, PlayerData} from '../../models/chess/chess-player.models';
 import {EnvDataService} from '../env-data.service';
 import {AuthService} from '../auth.service';
 
@@ -13,8 +13,7 @@ export class ChessPlayerService {
   private readonly auth = inject(AuthService);
 
   private readonly envData = inject(EnvDataService);
-  private readonly API_URL = this.envData.baseUrl + '/players/info';
-  private readonly ME_URL = this.envData.baseUrl + '/players/me';
+  private readonly API_URL = this.envData.baseUrl;
 
   public me = signal<PlayerData | null>(null);
   public playersCache: Record<string, PlayerData> = {};
@@ -28,28 +27,30 @@ export class ChessPlayerService {
       this.fetchMe();
     });
 
-    this.queue$.pipe(
-      bufferTime(50),
-      filter(ids => ids.length > 0)
-    ).subscribe(ids => {
-      const uniqueIds = [...new Set(ids)];
-      this.http.post<PlayerData[]>(this.API_URL, { ids: uniqueIds })
-        .subscribe(players => {
-          players.forEach(p => this.playersCache[p.id] = p);
-          this.dataUpdated$.next();
-        });
-    });
-    if (this.auth.isAuthenticated()) {
-      this.fetchMe();
-    }
+    afterNextRender(() => {
+      this.queue$.pipe(
+        bufferTime(50),
+        filter(ids => ids.length > 0)
+      ).subscribe(ids => {
+        const uniqueIds = [...new Set(ids)];
+        this.http.post<PlayerData[]>(`${this.API_URL}/players/info`, {ids: uniqueIds})
+          .subscribe(players => {
+            players.forEach(p => this.playersCache[p.id] = p);
+            this.dataUpdated$.next();
+          });
+      });
+    })
   }
 
-  public fetchMe() {
-    this.http.get<PlayerData>(this.ME_URL).subscribe({
+  fetchMe() {
+    if (!this.auth.isAuthenticated())
+      return;
+
+    this.http.get<PlayerData>(`${this.API_URL}/players/me`).subscribe({
       next: (player) => {
         this.me.set(player);
       },
-      error: (err) => {
+      error: () => {
         this.me.set(null);
       }
     });
@@ -59,5 +60,9 @@ export class ChessPlayerService {
     if (!this.playersCache[id]) {
       this.queue$.next(id);
     }
+  }
+
+  getOnlinePlayerCount() {
+    return this.http.get<OnlineCountValue>(`${this.API_URL}/players/online-count`);
   }
 }

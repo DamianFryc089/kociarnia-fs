@@ -95,6 +95,16 @@ export class ChessGameComponent implements OnInit, OnDestroy {
     return turnOrder.some(member => member.playerId === currentPlayerId);
   })
 
+  playerTeams = computed<number[]>(() => {
+    const gameTeams = this.gameInfo()?.teams;
+    const currentPlayerId = this.auth.currentUser()?.id;
+    if (gameTeams == null || currentPlayerId == null) return [];
+
+    return gameTeams
+      .filter(team => team.players.includes(currentPlayerId) && team.status == "PLAYING")
+      .map(team => team.teamId);
+  })
+
   yourTeamTurn = computed<number | null>(() => {
     const gameState = this.gameState();
     const gameInfo = this.gameInfo();
@@ -139,27 +149,40 @@ export class ChessGameComponent implements OnInit, OnDestroy {
 
       this.wsService.offer$.subscribe(offer => {
         const playerId = this.auth.currentUser()?.id;
-        if (playerId == null) return;
+        if (playerId == null || this.playerTeams().length == 0) return;
 
         let offerWaiting;
         if (offer.type == "DRAW") offerWaiting = this.drawWaiting;
         if (offer.type == "UNDO") offerWaiting = this.undoWaiting;
-        if (offerWaiting == null) return; // Other not rendered
 
         switch (offer.offerResult) {
           case "STARTED":
-            offerWaiting.set(true);
-            if (playerId != offer.playerId)
+            offerWaiting?.set(true);
+
+            if (playerId != offer.playerId && (offer.type != "RESIGN" || this.playerTeams().includes(offer.teamId)))
               this.offers.set([...this.offers(), offer]);
             break;
           case "ADDED":
-            offerWaiting.set(true);
+            offerWaiting?.set(true);
             break;
           case "ACCEPTED":
-            offerWaiting.set(false);
+            offerWaiting?.set(false);
+            if (offer.type === 'UNDO') {
+              this.drawWaiting.set(false);
+              this.undoWaiting.set(false);
+              this.offers.set([]);
+            }
             break;
-          case "REJECTED":
-            offerWaiting.set(false);
+          case 'REJECTED':
+            // Remove the active offer notification(s) for this rejection.
+            this.offers.update(prevOffers =>
+              prevOffers.filter(prevOffer =>
+                offer.type === 'RESIGN'
+                  ? !(prevOffer.type === 'RESIGN' && prevOffer.teamId === offer.teamId)
+                  : prevOffer.type !== offer.type
+              )
+            );
+            offerWaiting?.set(false);
             break;
           case "DUPLICATE":
             console.warn("Duplicate offer not allowed")
@@ -194,8 +217,8 @@ export class ChessGameComponent implements OnInit, OnDestroy {
         this.gameState.set(gameState);
       });
 
-      this.wsService.moves$.subscribe(async moveResult => {
-        await this.handleMoveUpdate(moveResult)
+      this.wsService.actions$.subscribe(async actionResult => {
+        await this.handleActionUpdate(actionResult)
       });
 
       this.wsService.chatMessages$.subscribe(msg => {
@@ -204,9 +227,9 @@ export class ChessGameComponent implements OnInit, OnDestroy {
     }
   }
 
-  async handleMoveUpdate(moveResult: ActionResult) {
-    if (moveResult.status == "MOVE_REJECTED" || !moveResult.changes) {
-      console.error('Move rejected by server:', moveResult.message);
+  async handleActionUpdate(actionResult: ActionResult) {
+    if (actionResult.status == "MOVE_REJECTED" || !actionResult.changes) {
+      console.error('Move rejected by server:', actionResult.message);
       return;
     }
 
@@ -216,13 +239,13 @@ export class ChessGameComponent implements OnInit, OnDestroy {
         return {
           ...value,
           currentTurn: value.currentTurn + 1,
-          turnPointer: moveResult.status == "NEED_PROMOTION" ? value.turnPointer : this.getNextTurnPointer(value.turnPointer + 1)
+          turnPointer: actionResult.status == "NEED_PROMOTION" ? value.turnPointer : this.getNextTurnPointer(value.turnPointer + 1)
         };
       }
     );
 
-    const wasYourTurn: boolean = moveResult.performerId == this.auth.currentUser()?.id;
-    await this.boardComponent.setChanges(moveResult.changes, wasYourTurn);
+    const wasYourTurn: boolean = actionResult.performerId == this.auth.currentUser()?.id;
+    await this.boardComponent.setChanges(actionResult.changes, wasYourTurn);
   }
 
   getNextTurnPointer(next: number): number {
@@ -290,15 +313,22 @@ export class ChessGameComponent implements OnInit, OnDestroy {
 
   protected handleOffer(selectedOffer: OfferResponse, rejected: boolean) {
     this.offers.update(prevOffers => prevOffers.filter(offer =>
-      offer.type !== selectedOffer.type ||
-      offer.playerId !== selectedOffer.playerId ||
-      offer.offerResult !== selectedOffer.offerResult
+      !(offer.type === selectedOffer.type &&
+        offer.playerId === selectedOffer.playerId &&
+        offer.offerResult === selectedOffer.offerResult &&
+        offer.teamId === selectedOffer.teamId)
     ));
-    this.wsService.handleOffer({type: selectedOffer.type, isRejection: rejected});
+    const offerTeamResponse = this.playerTeams().includes(selectedOffer.teamId) ? selectedOffer.teamId : this.playerTeams().at(0);
+    if(offerTeamResponse == null) return;
+    this.wsService.handleOffer({type: selectedOffer.type, isRejection: rejected, teamId: offerTeamResponse});
   }
 
   protected createOffer(offerType: OfferType) {
-    this.wsService.handleOffer({type: offerType, isRejection: false});
+    const playerTeam =  this.yourTeamTurn() || this.playerTeams().at(0);
+    if (playerTeam == null)
+      return;
+
+    this.wsService.handleOffer({type: offerType, isRejection: false, teamId: playerTeam});
   }
 
   ngOnDestroy() {

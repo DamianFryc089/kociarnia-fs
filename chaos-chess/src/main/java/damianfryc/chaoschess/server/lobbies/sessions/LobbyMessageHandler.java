@@ -79,7 +79,7 @@ public class LobbyMessageHandler {
 
         if (!lobbyService.lobbyExists(lobbyId)) {
             log.warn("Lobby with id {} does not exist, closing session", lobbyId);
-            session.close(CloseStatus.POLICY_VIOLATION);
+            session.close(new CloseStatus(CloseStatus.POLICY_VIOLATION.getCode(), "LOBBY_NOT_FOUND"));
             return null;
         }
 
@@ -110,7 +110,12 @@ public class LobbyMessageHandler {
                     ? lobbyName.substring(0, lobbyName.length() - suffix.length()) + "'s Game"
                     : lobbyName;
 
-            CreateGameResponse createGameResponse = gameService.createGame(lobbyInfo.boardId(), lobbyInfo.teams(),gameName);
+            CreateGameResponse createGameResponse = gameService.createGame(
+                    lobbyInfo.boardId(),
+                    lobbyInfo.boardSeed(),
+                    lobbyInfo.teams(),
+                    gameName
+            );
 
             TextMessage lobbyCreatedMessage = WsLobbyMessageMapper.toWsTextMessage(createGameResponse);
             WsBroadcaster.toAll(lobbySessionService.getSessionsForLobby(ctx.lobbyId()), lobbyCreatedMessage);
@@ -130,6 +135,7 @@ public class LobbyMessageHandler {
             try {
                 WsBroadcaster.toSession(ctx.session(), WsLobbyMessageMapper.errorMessage(e.getMessage()));
             } catch (IOException ignored) {
+                // ignored
             }
         }
     }

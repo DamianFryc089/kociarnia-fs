@@ -29,12 +29,41 @@ public interface BoardDefinition {
         return true;
     }
 
-    default void validate(int teamCount) {
+    default boolean supportsSeed() {
+        return false;
+    }
+
+    default int getMinSeed() {
+        return 1;
+    }
+
+    default int getMaxSeed() {
+        return 1;
+    }
+
+    default void validate(int teamCount, int seed) {
         if (teamCount != getRequiredTeams()) {
             throw new IllegalArgumentException(
                     "Board " + getId() + " requires " + getRequiredTeams() + " teams, but got " + teamCount
             );
         }
+
+        if (!supportsSeed()) {
+            if (seed != 0)
+                throw new IllegalArgumentException("Board " + getId() + " does not support seed, got " + seed);
+            return;
+        }
+
+        if (seed != 0 && (seed < getMinSeed() || seed > getMaxSeed())) {
+            throw new IllegalArgumentException(
+                    "Board " + getId() + " allows seed 0 or " + getMinSeed() + "-" + getMaxSeed() +
+                            ", got " + seed
+            );
+        }
+    }
+
+    default Board create(int seed) {
+        return create();
     }
 
     Board create();

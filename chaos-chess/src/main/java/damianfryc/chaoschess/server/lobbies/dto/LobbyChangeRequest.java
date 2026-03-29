@@ -7,6 +7,7 @@ public record LobbyChangeRequest(
             String name,
             List<List<Long>> teams,
             int boardId,
+            int boardSeed,
             long ownerId,
             boolean isOpen
 ) {

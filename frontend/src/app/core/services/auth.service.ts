@@ -50,13 +50,20 @@ export class AuthService {
 
   login(credentials: AuthRequest) {
     return this.http.post<AuthResponse>(`${this.API_URL}/login`, credentials).pipe(
-      tap(response => {
-        if (isPlatformBrowser(this.platformId)) {
-          localStorage.setItem(LOCALSTORAGE_USER_KEY, JSON.stringify(response));
-        }
-        this.currentUser.set(response);
-      })
+      tap(response => this.persistAuthResponse(response))
     );
+  }
+
+  exchangeGoogleCode(exchangeCode: string) {
+    return this.http.post<AuthResponse>(`${this.API_URL}/google/exchange`, null, {
+      params: {exchangeCode}
+    }).pipe(
+      tap(response => this.persistAuthResponse(response))
+    );
+  }
+
+  getGoogleLoginUrl(): string {
+    return `${this.API_URL}/google/start`;
   }
 
   register(credentials: RegisterRequest) {
@@ -68,6 +75,13 @@ export class AuthService {
       localStorage.removeItem(LOCALSTORAGE_USER_KEY);
     }
     this.currentUser.set(null);
+  }
+
+  private persistAuthResponse(response: AuthResponse): void {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem(LOCALSTORAGE_USER_KEY, JSON.stringify(response));
+    }
+    this.currentUser.set(response);
   }
 
 }

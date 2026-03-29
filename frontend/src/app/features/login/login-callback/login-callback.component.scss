@@ -1,0 +1,14 @@
+:host {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.google-auth-card {
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  text-align: center;
+}

@@ -1,0 +1,29 @@
+.board-config-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+.board-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 4 1 260px;
+
+  span {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  select,
+  input {
+    min-height: 40px;
+  }
+}
+
+.seed-field {
+  flex: 1 1 260px;
+}

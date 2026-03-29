@@ -110,7 +110,7 @@ public class GameMessageHandler {
         long playerId = ctx.playerId().get();
         OfferResult offerResult = gameService.handleOfferRequest(ctx.gameId(), playerId, offerRequest);
 
-        OfferResponse offerResponse = new OfferResponse(offerRequest.type(), playerId, offerResult);
+        OfferResponse offerResponse = new OfferResponse(offerRequest.type(), playerId, offerResult, offerRequest.teamId());
         TextMessage offerResponseMessage = WsGameMessageMapper.toWsTextMessage(offerResponse);
 
         switch (offerResult) {
@@ -135,6 +135,11 @@ public class GameMessageHandler {
                 // UNDO
                 GameStateValue gameStateValue = gameService.getGameState(ctx.gameId());
                 respondMessage = WsGameMessageMapper.toWsTextMessage(gameStateValue);
+                List<WebSocketSession> theGameSessions = gameSessionService.getSessionsForGame(ctx.gameId());
+                WsBroadcaster.toAll(theGameSessions, respondMessage);
+
+                GameInfo gameInfo = gameService.getGameInfo(ctx.gameId());
+                respondMessage = WsGameMessageMapper.toWsTextMessage(gameInfo);
             }
             List<WebSocketSession> theGameSessions = gameSessionService.getSessionsForGame(ctx.gameId());
             WsBroadcaster.toAll(theGameSessions, respondMessage);
@@ -145,7 +150,7 @@ public class GameMessageHandler {
 
         if (!gameService.gameExists(gameId)) {
             log.warn("Session attempted to join non-existent game: {}", gameId);
-            session.close(CloseStatus.POLICY_VIOLATION);
+            session.close(new CloseStatus(CloseStatus.POLICY_VIOLATION.getCode(), "GAME_NOT_FOUND"));
             return null;
         }
 

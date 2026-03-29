@@ -8,6 +8,7 @@ public record GameInfo(
         String gameName,
         List<TeamInfo> teams,
         List<TurnOrderEntry> turnOrder,
-        Integer boardId
+        Integer boardId,
+        Integer boardSeed
 ) {
 }

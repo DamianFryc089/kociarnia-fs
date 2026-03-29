@@ -20,6 +20,7 @@ public class ChessGameEntity {
     private Instant startedAt;
     private Instant finishedAt;
     private Integer boardId;
+    private Integer boardSeed = 0;
 
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "state_changes_id")

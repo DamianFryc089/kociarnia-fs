@@ -2,7 +2,9 @@ package damianfryc.chaoschess.core.models;
 
 import lombok.Getter;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 public class Team {
@@ -20,12 +22,16 @@ public class Team {
     private final List<Long> players;
 
     @Getter
+    private final Set<Long> playersResign;
+
+    @Getter
     private Status status;
     private boolean statusChanged;
 
     public Team(int id, List<Long> players) {
         this.id = id;
         this.players = players;
+        this.playersResign = new HashSet<>();
         this.status = Status.PLAYING;
         this.statusChanged = false;
     }

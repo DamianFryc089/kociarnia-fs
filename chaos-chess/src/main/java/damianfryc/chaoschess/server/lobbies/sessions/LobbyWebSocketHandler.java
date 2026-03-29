@@ -59,6 +59,7 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
                 case "CHAT_MESSAGE" -> lobbyMessageHandler.handleChatMessage(playerContext,
                         WsLobbyMessageMapper.parsePayload(payloadMessage.payload(), ChatMessageIn.class)
                 );
+                case "PING" -> WsBroadcaster.toSession(playerContext.session(), new TextMessage("{\"type\":\"PONG\"}"));
                 case "CREATE_GAME" -> lobbyMessageHandler.createGame(playerContext);
                 case "LOBBY_STATE" -> lobbyMessageHandler.sendLobbyState(playerContext, false);
                 default -> WsBroadcaster.toSession(playerContext.session(),
@@ -80,7 +81,14 @@ public class LobbyWebSocketHandler extends TextWebSocketHandler {
 
 
     @Override
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
+        log.warn("Lobby websocket transport error for session {}: {}", session.getId(), exception.getMessage(), exception);
+    }
+
+    @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        log.info("Lobby websocket closed for session {} with code {} and reason {}",
+                session.getId(), status.getCode(), status.getReason());
         lobbyMessageHandler.unregisterSession(session);
     }
 }

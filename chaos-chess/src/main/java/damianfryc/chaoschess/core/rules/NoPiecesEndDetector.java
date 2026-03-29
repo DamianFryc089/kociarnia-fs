@@ -1,6 +1,7 @@
 package damianfryc.chaoschess.core.rules;
 
 import damianfryc.chaoschess.core.models.Board;
+import damianfryc.chaoschess.core.models.StateChange;
 import damianfryc.chaoschess.core.models.Team;
 import damianfryc.chaoschess.core.pieces.Piece;
 
@@ -8,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class NoPiecesEndDetector implements EndDetector {
-    public boolean evaluateTeamStatuses(Board board, List<Team> teams) {
+    public boolean evaluateTeamStatuses(Board board, List<Team> teams, List<StateChange> changes, int turn) {
         for (Team team : teams)
             team.clearStatusChange();
 
@@ -25,6 +26,9 @@ public class NoPiecesEndDetector implements EndDetector {
         for (int i = 0; i < pieceExist.length; i++) {
             Team team = teams.get(i);
             if (!pieceExist[i] && team.getStatus() == Team.Status.PLAYING) {
+                StateChange stateChange = new StateChange(team.getId(), team.getStatus(), Team.Status.LOST);
+                stateChange.setTurn(turn);
+                changes.add(stateChange);
                 team.setStatus(Team.Status.LOST);
                 change = true;
             }
@@ -34,8 +38,12 @@ public class NoPiecesEndDetector implements EndDetector {
             for (Team team : teams)
                 if (team.getStatus() == Team.Status.PLAYING)
                     winning.add(team);
-            if (winning.size() == 1)
+            if (winning.size() == 1) {
+                StateChange stateChange = new StateChange(winning.getFirst().getId(), winning.getFirst().getStatus(), Team.Status.WON);
+                stateChange.setTurn(turn);
+                changes.add(stateChange);
                 winning.getFirst().setStatus(Team.Status.WON);
+            }
         }
         return change;
     }

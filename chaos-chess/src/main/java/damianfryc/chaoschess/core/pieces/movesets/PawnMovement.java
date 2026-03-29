@@ -10,6 +10,15 @@ import java.util.List;
 
 public class PawnMovement implements PieceMoveset {
     public static final String TYPE = "Pawn";
+    private final int maxFirstMoveDistance;
+
+    public PawnMovement() {
+        this(2);
+    }
+
+    public PawnMovement(int maxFirstMoveDistance) {
+        this.maxFirstMoveDistance = Math.max(1, maxFirstMoveDistance);
+    }
 
 
     @Override
@@ -21,16 +30,17 @@ public class PawnMovement implements PieceMoveset {
 
         if (relRot[0] == 0) {
             if (relRot[1] == 1) return true;
-            if (relRot[1] == 2 && piece.getMoveCount() == 0) {
+            if (relRot[1] > 1 && relRot[1] <= maxFirstMoveDistance && piece.getMoveCount() == 0) {
                 int[] currentPos = piece.getPosition();
-                Piece pieceOnPath = board.getPieceAtPosition(new int[]{currentPos[0] + rel[0] / 2, currentPos[1] + rel[1] / 2});
-                boolean pathClear = pieceOnPath == null;
-                if (pathClear) {
-                    piece.resetSpecialCounter();
-                    return true;
-                } else {
-                    return false;
+                for (int step = 1; step < relRot[1]; step++) {
+                    int[] pathPos = piece.teamUnrotate(new int[]{piece.teamRotate(currentPos)[0], piece.teamRotate(currentPos)[1] + step});
+                    Piece pieceOnPath = board.getPieceAtPosition(pathPos);
+                    if (pieceOnPath != null) {
+                        return false;
+                    }
                 }
+                piece.resetSpecialCounter();
+                return true;
             }
         }
 

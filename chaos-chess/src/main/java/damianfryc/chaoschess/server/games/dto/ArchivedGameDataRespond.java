@@ -9,6 +9,7 @@ public record ArchivedGameDataRespond(
         Long gameId,
         String gameName,
         Integer boardId,
+        Integer boardSeed,
         Instant startedAt,
         Instant finishedAt,
         List<TeamInfo> teams,

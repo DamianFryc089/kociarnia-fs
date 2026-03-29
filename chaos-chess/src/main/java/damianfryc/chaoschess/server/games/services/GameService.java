@@ -46,7 +46,7 @@ public class GameService {
         return GameMapper.toStateDto(game);
     }
 
-    public CreateGameResponse createGame(int gameTypeId, List<List<Long>> playerTeams, String gameName) {
+    public CreateGameResponse createGame(int gameTypeId, int boardSeed, List<List<Long>> playerTeams, String gameName) {
 
         List<Team> teams = new ArrayList<>(playerTeams.size());
         for (int i = 0; i < playerTeams.size(); i++) {
@@ -54,7 +54,7 @@ public class GameService {
             teams.add(new Team(i, playersInTeam));
         }
 
-        Board board = boardFactory.createFromId(gameTypeId, teams.size());
+        Board board = boardFactory.createFromId(gameTypeId, teams.size(), boardSeed);
 
         Game game = new Game(board, teams, gameName);
         long gameId = archiveNewGame(game);
@@ -97,13 +97,14 @@ public class GameService {
 
     public OfferResult handleOfferRequest(long gameId, long playerId, OfferRequest offerRequest) {
         Game game = getGame(gameId);
-        return game.handleOffer(playerId, offerRequest.type(), offerRequest.isRejection());
+        return game.handleOffer(playerId, offerRequest);
     }
 
     private long archiveNewGame(Game game) {
         ChessGameEntity gameEntity = new ChessGameEntity();
         gameEntity.setName(game.name);
         gameEntity.setBoardId(game.board.getId());
+        gameEntity.setBoardSeed(game.board.getSeed());
         gameEntity.setStartedAt(Instant.now());
 
         List<TurnOrderEntryEntry> turnOrderEntryEntries = GameMapper.toEntries(game.getTurnOrder());

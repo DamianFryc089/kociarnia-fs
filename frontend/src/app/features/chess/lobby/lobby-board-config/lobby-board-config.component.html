@@ -1,0 +1,30 @@
+<div class="board-config-row">
+  <label class="board-config-field">
+    <span>Variant</span>
+    <select
+      name="selectedBoardId"
+      [(ngModel)]="localBoardId"
+      (change)="handleBoardChange()"
+      [disabled]="disabled()">
+      @for (board of availableBoards(); track board.boardId) {
+        <option [value]="board.boardId">{{ board.name }} ({{ board.width }}x{{ board.height }})</option>
+      }
+    </select>
+  </label>
+
+  @if (selectedBoard()?.supportsSeed) {
+    <label class="board-config-field seed-field">
+      <span>Seed</span>
+      <input
+        type="text"
+        inputmode="numeric"
+        [value]="seedInput()"
+        (input)="onSeedInput($event)"
+        (blur)="applySeedChange()"
+        (keyup.enter)="applySeedChange()"
+        [placeholder]="'Enter 1-' + selectedBoard()?.maxSeed + ', or 0 for random'"
+        [disabled]="disabled()"
+      />
+    </label>
+  }
+</div>

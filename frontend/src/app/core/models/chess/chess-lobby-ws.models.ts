@@ -8,6 +8,7 @@ export interface LobbyChangeRequest {
   isPrivate: boolean;
   teams: number[][];
   boardId: number;
+  boardSeed: number;
   ownerId: number;
   name: string;
   isOpen: boolean;
@@ -18,6 +19,7 @@ export interface LobbyResponse {
   lobbyId: number;
   ownerId: number;
   boardId: number;
+  boardSeed: number;
   teams: number[][];
   isPrivate: boolean;
   playersInLobby: number[];

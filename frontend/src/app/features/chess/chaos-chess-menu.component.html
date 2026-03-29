@@ -1,7 +1,7 @@
 <div class="card-dark menu-card">
   <h3>Join a Lobby</h3>
   <div class="input-group">
-    <input type="text" [(ngModel)]="lobbyIdInput" placeholder="Enter lobby id (e.g., 12345)">
+    <input type="text" [disabled]="!auth.isAuthenticated()" [(ngModel)]="lobbyIdInput" placeholder="Enter lobby id (e.g., 12345)">
     <button class="btn-v1" (click)="joinLobby(lobbyIdInput())" [disabled]="!lobbyIdInput()">
       Join
     </button>
@@ -9,7 +9,10 @@
 </div>
 
 <div class="card-dark menu-card">
-  <h3>New Game</h3>
+  <div style="display: flex; justify-content: space-between">
+    <h3>New Game</h3>
+    <h3 class="inline-online">Online: {{ onlinePlayers() }}</h3>
+  </div>
   <button class="btn-v1" [disabled]="!auth.isAuthenticated()" (click)="createLobby()">
     Create Lobby
   </button>
@@ -65,9 +68,9 @@
     That’s exactly why I started building it.
   </p>
   <p>
-    Right now you can create several board variants with different team counts, and classic chess is fully polished.
-    You can draw, resign, or request an undo if your opponents agree. Teams can have multiple players, and turns rotate
-    based on team order.
+    Right now you can create multiple board variants with different team counts, including classic chess,
+    Los Alamos, Chess960, and Double Chess. Some variants also support fixed or random seeds for their
+    starting positions.
   </p>
   <p>
     You can create lobbies, play solo, with friends, or with other players, just keep the lobby public if you want

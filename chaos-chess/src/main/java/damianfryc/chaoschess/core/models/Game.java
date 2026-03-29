@@ -90,7 +90,7 @@ public class Game {
 
         state = State.RUNNING;
 
-        boolean teamStatusChanged = endDetector.evaluateTeamStatuses(board, teams);
+        boolean teamStatusChanged = endDetector.evaluateTeamStatuses(board, teams, changes, turn);
         if (teamStatusChanged && !getTeamsWon().isEmpty())
             state = State.OVER;
 
@@ -98,9 +98,12 @@ public class Game {
         changeHistory.addAll(changes);
 
         updatePlayingPlayers();
-        turn++;
 
-        moveTurnIndex();
+        if (state == State.OVER)
+            return new ActionResult(ActionResult.Status.MOVE_ACCEPTED, teamStatusChanged, playerId, turnIndex, "Move accepted", changes);
+
+        turn++;
+        moveTurnIndex(1);
 
         board.getPieces(piece.getTeamId()).forEach(Piece::passiveUpdate);
 
@@ -145,10 +148,10 @@ public class Game {
         return processMove(playerId, promotionHandler.lastPlayerFrom, promotionHandler.lastPlayerTo);
     }
 
-    private void moveTurnIndex() {
-        do
-            turnIndex = (turnIndex + 1) % turnOrder.size();
-        while (!turnOrder.get(turnIndex).playing);
+    private void moveTurnIndex(int direction) {
+        do {
+            turnIndex = (turnIndex + direction + turnOrder.size()) % turnOrder.size();
+        } while (!turnOrder.get(turnIndex).playing);
     }
 
     public TurnOrderEntry getCurrentPlayer() {
@@ -205,58 +208,27 @@ public class Game {
     }
 
 
-    public boolean handleResign(Long playerId) {
-        TurnOrderEntry current = getCurrentPlayer();
-        if (current.playerId != playerId) return false;
-
-        long replacementPlayerId = -1L;
-        for (TurnOrderEntry member : turnOrder) {
-            if (member.playing && member.teamId == current.teamId && member.playerId != current.playerId) {
-                replacementPlayerId = member.playerId;
-                break;
-            }
-        }
-
-        if (replacementPlayerId == -1L) {
-            teams.get(current.teamId).setStatus(Team.Status.LOST);
-
-            for (TurnOrderEntry member : turnOrder)
-                if (member.equals(current))
-                    member.playing = false;
-
-            if (new OneTeamLeftEndDetector().evaluateTeamStatuses(board, teams))
-                state = State.OVER;
-            else moveTurnIndex();
-            return true;
-        }
-
-        for (TurnOrderEntry member : turnOrder)
-            if (member.equals(current))
-                member.playerId = replacementPlayerId;
-
-        return true;
+    private boolean cannotHandleOffer(long playerId, List<Long> playingPlayers, int teamId) {
+        return state == State.OVER ||
+                turn == 0 ||
+                !playingPlayers.contains(playerId) ||
+                teams.stream().noneMatch(team ->
+                        team.getId() == teamId && team.getPlayers().contains(playerId)
+                );
     }
 
-    private boolean cannotHandleOffer(long playerId, List<Long> playingPlayers) {
-        return state == State.OVER || turn == 0 || !playingPlayers.contains(playerId);
-    }
-
-    public OfferResult handleOffer(long playerId, OfferRequest.Type type, boolean isRejection) {
+    public OfferResult handleOffer(long playerId, OfferRequest offer) {
         // Only currently active players can interact with offers.
         List<Long> playingPlayers = getPlayingPlayers();
-        if (cannotHandleOffer(playerId, playingPlayers)) return OfferResult.NOT_ALLOWED;
-
-
-        if (type == OfferRequest.Type.RESIGN) {
-            return handleResign(playerId) ? OfferResult.ACCEPTED : OfferResult.NOT_ALLOWED;
-        }
+        if (cannotHandleOffer(playerId, playingPlayers, offer.teamId())) return OfferResult.NOT_ALLOWED;
 
         // Each offer type has its own voter set (draw vs undo).
-        Set<Long> voters = getOfferVoters(type);
+        Set<Long> voters = getOfferVoters(offer.type(), offer.teamId());
 
-        if (isRejection) {
+        if (offer.isRejection()) {
             // You can reject only when an offer is currently active.
-            if (voters.isEmpty()) return OfferResult.NOT_ALLOWED;
+            if (voters.isEmpty())
+                return OfferResult.NOT_ALLOWED;
             voters.clear();
             return OfferResult.REJECTED;
         }
@@ -265,9 +237,9 @@ public class Game {
         boolean added = voters.add(playerId);
         if (!added) return OfferResult.DUPLICATE;
 
-        // Offer is accepted only when all currently playing users voted for it.
-        if (voters.containsAll(playingPlayers)) {
-            applyAcceptedOffer(type);
+        // Offer is accepted only when all required playing users voted for it.
+        if (allRequiredOfferPlayersVoted(offer, voters, playingPlayers)) {
+            applyAcceptedOffer(offer);
             voters.clear(); // reset offer state after acceptance
             return OfferResult.ACCEPTED;
         }
@@ -276,44 +248,82 @@ public class Game {
         return voters.size() == 1 ? OfferResult.STARTED : OfferResult.ADDED;
     }
 
-    private Set<Long> getOfferVoters(OfferRequest.Type type) {
+    private Set<Long> getOfferVoters(OfferRequest.Type type, int teamId) {
         return switch (type) {
             case DRAW -> playersDraw;
             case UNDO -> playersUndo;
-            case RESIGN -> throw new RuntimeException("Resign should be processed before this block.");
+            case RESIGN -> teams.get(teamId).getPlayersResign();
         };
     }
 
-    private void applyAcceptedOffer(OfferRequest.Type type) {
-        if (type == OfferRequest.Type.DRAW) {
-            // Mark all still-playing teams as draw and finish game.
+    private boolean allRequiredOfferPlayersVoted(OfferRequest offer, Set<Long> voters, List<Long> playingPlayers) {
+        List<Long> requiredPlayers = offer.type() == OfferRequest.Type.RESIGN
+                ? teams.get(offer.teamId()).getPlayers()
+                : playingPlayers;
+
+        return voters.containsAll(requiredPlayers);
+    }
+
+    private void applyAcceptedOffer(OfferRequest offer) {
+        if (offer.type() == OfferRequest.Type.DRAW) {
             teams.stream()
                     .filter(team -> team.getStatus() == Team.Status.PLAYING)
-                    .forEach(team -> team.setStatus(Team.Status.DREW));
+                    .forEach(team -> {
+                        changeHistory.add(new StateChange(team, Team.Status.DREW).setTurn(turn));
+                        team.setStatus(Team.Status.DREW);
+                    });
             state = State.OVER;
-        } else if (type == OfferRequest.Type.UNDO) {
-            // Remove state changes from previous turn.
+
+        } else if (offer.type() == OfferRequest.Type.UNDO) {
             promotionHandler.clearPromotions();
-            int undoneTurn = turn - 1;
-            rewindTurn(undoneTurn);
+            rewindTurn(turn - 1);
+
+        } else if (offer.type() == OfferRequest.Type.RESIGN) {
+            Team resigningTeam = teams.get(offer.teamId());
+
+            if (resigningTeam.getStatus() == Team.Status.PLAYING) {
+                changeHistory.add(new StateChange(resigningTeam, Team.Status.LOST).setTurn(turn));
+                resigningTeam.setStatus(Team.Status.LOST);
+            }
+
+            updatePlayingPlayers();
+
+            if (new OneTeamLeftEndDetector().evaluateTeamStatuses(board, teams, changeHistory, turn)) {
+                state = State.OVER;
+            } else {
+                turn++;
+                moveTurnIndex(1);
+            }
         }
     }
 
     private void rewindTurn(int undoneTurn) {
+
+        if (turn > 0) {
+            turn--;
+            moveTurnIndex(-1);
+        }
+
         List<StateChange> lastTurn = changeHistory.stream()
                 .filter(sc -> sc.getTurn() != null && sc.getTurn() == undoneTurn)
                 .toList();
 
-        Piece movedPiece = board.getPieceById(lastTurn.getFirst().getPieceId());
-        board.getPieces(movedPiece.getTeamId()).forEach(Piece::passiveUpdateReverse);
+        Optional<StateChange> firstPieceChange = lastTurn.stream()
+                .filter(sc -> sc.getType() != ChangeType.TEAM_STATUS)
+                .findFirst();
+
+        if (firstPieceChange.isPresent()) {
+            Piece movedPiece = board.getPieceById(firstPieceChange.get().getPieceId());
+            board.getPieces(movedPiece.getTeamId()).forEach(Piece::passiveUpdateReverse);
+        }
 
         // Revert in reverse order to preserve dependencies between changes.
         for (int i = lastTurn.size() - 1; i >= 0; i--) {
             StateChange sc = lastTurn.get(i);
-            Piece targetedPiece = board.getPieceById(sc.getPieceId());
 
             switch (sc.getType()) {
                 case MOVE -> {
+                    Piece targetedPiece = board.getPieceById(sc.getPieceId());
                     Piece pieceToTake = board.getPieceAtPosition(sc.getPositionTo());
                     if (pieceToTake == targetedPiece)
                         pieceToTake.setPosition(null);
@@ -322,6 +332,7 @@ public class Game {
                     targetedPiece.rewindMoveCount();
                 }
                 case REMOVE -> {
+                    Piece targetedPiece = board.getPieceById(sc.getPieceId());
                     Piece pieceThatDestroyed = board.getPieceAtPosition(sc.getPositionFrom());
                     if (pieceThatDestroyed != null)
                         pieceThatDestroyed.setPosition(null);
@@ -330,32 +341,40 @@ public class Game {
                     targetedPiece.rewindRemoveStatus();
                 }
                 case PROMOTION -> {
+                    Piece targetedPiece = board.getPieceById(sc.getPieceId());
                     List<PieceMoveset> pieceMovesets = promotionHandler.getMovesets(sc.getPromotionFrom());
                     targetedPiece.setPieceMovesets(pieceMovesets);
                 }
                 case NEED_PROMOTION -> {
                     // No changes
                 }
+                case TEAM_STATUS -> teams.get(sc.getTeamId()).setStatus(sc.getTeamStatusFrom());
                 default -> throw new IllegalStateException("Unsupported undo type: " + sc.getType());
             }
         }
 
-        if (turn > 0) {
-            turn--;
-            do
-                turnIndex = (turnIndex - 1 + turnOrder.size()) % turnOrder.size();
-            while (!turnOrder.get(turnIndex).playing);
+        for (Team team : teams) {
+            team.clearStatusChange();
         }
+
+        updatePlayingPlayers();
+
+        clearOfferVotes();
         changeHistory.removeIf(sc -> sc.getTurn() != null && sc.getTurn() == undoneTurn);
 
     }
 
+    private void clearOfferVotes() {
+        playersDraw.clear();
+        playersUndo.clear();
+        teams.forEach(team -> team.getPlayersResign().clear());
+    }
+
     private void updatePlayingPlayers() {
         for (TurnOrderEntry turnOrderEntry : turnOrder) {
-            if (!turnOrderEntry.playing) continue;
             for (Team team : teams) {
-                if (turnOrderEntry.teamId == team.getId() && team.getStatus() == Team.Status.LOST) {
-                    turnOrderEntry.playing = false;
+                if (turnOrderEntry.teamId == team.getId()) {
+                    turnOrderEntry.playing = team.getStatus() != Team.Status.LOST;
                     break;
                 }
             }

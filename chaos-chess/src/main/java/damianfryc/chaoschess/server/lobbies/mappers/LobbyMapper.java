@@ -20,6 +20,7 @@ public class LobbyMapper {
                 lobby.getLobbyId(),
                 lobby.getOwnerId(),
                 lobby.getBoardId(),
+                lobby.getBoardSeed(),
                 lobby.getTeams(),
                 lobby.isPrivate(),
                 lobby.isOpen(),

@@ -1,0 +1,9 @@
+<section class="card-dark google-auth-card">
+  @if (isLoading()) {
+    <p>Finishing Google login...</p>
+  } @else {
+    <h2>Google login failed</h2>
+    <mws-form-result [error]="errorMessage()"/>
+    <a routerLink="/login" class="btn-v1">Back to login</a>
+  }
+</section>

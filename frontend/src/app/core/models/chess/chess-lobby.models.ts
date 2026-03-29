@@ -17,6 +17,9 @@ export interface AvailableBoard {
   requiredTeams: number;
   width: number;
   height: number;
+  supportsSeed: boolean;
+  minSeed: number;
+  maxSeed: number;
 }
 
 export interface BoardsDataResponse {

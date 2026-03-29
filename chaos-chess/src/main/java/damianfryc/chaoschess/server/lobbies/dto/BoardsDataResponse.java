@@ -11,7 +11,10 @@ public record BoardsDataResponse(
             String description,
             int requiredTeams,
             int width,
-            int height
+            int height,
+            boolean supportsSeed,
+            int minSeed,
+            int maxSeed
     ) {
     }
 }

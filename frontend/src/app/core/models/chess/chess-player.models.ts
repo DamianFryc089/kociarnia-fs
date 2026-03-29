@@ -7,3 +7,7 @@ export interface PlayerData {
   gamesPlayed: number;
   description: string;
 }
+
+export interface OnlineCountValue {
+  count: number;
+}

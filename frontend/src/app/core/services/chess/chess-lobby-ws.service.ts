@@ -1,5 +1,4 @@
 import {inject, Injectable} from '@angular/core';
-import {webSocket, WebSocketSubject} from 'rxjs/webSocket';
 import {Subject} from 'rxjs';
 import {AuthService} from '../auth.service';
 import {
@@ -10,47 +9,34 @@ import {
 } from '../../models/chess/chess-lobby-ws.models';
 import {ChatMessageIn, ChatMessageOut} from '../../models/chess/chess-chat.models';
 import {EnvDataService} from '../env-data.service';
+import {BaseWsService} from '../base-ws.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ChessLobbyWsService {
+export class ChessLobbyWsService extends BaseWsService {
   private readonly auth = inject(AuthService);
-  private socket$!: WebSocketSubject<WsMessage>;
-
   private readonly envData = inject(EnvDataService);
   private readonly WS_API_URL = this.envData.getWSUrl + '/ws/lobbies';
 
   public lobbyState$ = new Subject<LobbyResponse>();
   public chatMessages$ = new Subject<ChatMessageOut>();
   public gameCreated$ = new Subject<CreateGameResponse>();
-  public onError$ = new Subject<void>();
 
-  public connect(lobbyId: string): void {
+  protected buildUrl(lobbyId: string): string {
     const token = this.auth.currentUser()?.token;
-    let WS_URL = this.WS_API_URL + '/' + lobbyId;
-    if (token)
-      WS_URL += `?token=${token}`;
-
-    this.socket$ = webSocket<WsMessage>({
-      url: WS_URL,
-      closeObserver: {
-        next: (closeEvent: CloseEvent) => {
-          if (closeEvent.code != 1000) {
-            this.onError$.next();
-          }
-        }
-      }
-    });
-
-    this.socket$.subscribe({
-      next: (msg) => this.handleMessage(msg),
-      error: (err) => console.error('WebSocket Error:', err),
-      complete: () => console.log('WebSocket Closed')
-    });
+    let wsUrl = `${this.WS_API_URL}/${lobbyId}`;
+    if (token) {
+      wsUrl += `?token=${token}`;
+    }
+    return wsUrl;
   }
 
-  private handleMessage(msg: WsMessage): void {
+  protected requestInitialState(): void {
+    this.requestLobbyState();
+  }
+
+  protected handleApplicationMessage(msg: WsMessage): void {
     switch (msg.type) {
       case 'LOBBY_STATE':
         this.lobbyState$.next(msg.payload);
@@ -62,7 +48,7 @@ export class ChessLobbyWsService {
         this.gameCreated$.next(msg.payload);
         break;
       case 'ERROR':
-        console.warn("Lobby Ws error: " + msg.payload);
+        console.warn('Lobby ws error:', msg.payload);
         break;
       default:
         console.warn('Unknown message type:', msg.type);
@@ -70,24 +56,22 @@ export class ChessLobbyWsService {
   }
 
   public sendLobbyChange(lobbyChange: LobbyChangeRequest): void {
-    this.socket$.next({ type: 'LOBBY_CHANGE', payload: lobbyChange });
+    this.send({ type: 'LOBBY_CHANGE', payload: lobbyChange });
   }
 
   public sendChatMessage(message: ChatMessageIn): void {
-    this.socket$.next({ type: 'CHAT_MESSAGE', payload: message });
+    this.send({ type: 'CHAT_MESSAGE', payload: message });
   }
 
   public requestLobbyState(): void {
-    this.socket$.next({ type: 'LOBBY_STATE' });
+    this.send({ type: 'LOBBY_STATE' });
   }
 
   public createGame(): void {
-    this.socket$.next({ type: 'CREATE_GAME' });
+    this.send({ type: 'CREATE_GAME' });
   }
 
-  public disconnect(): void {
-    if (this.socket$) {
-      this.socket$.complete();
-    }
+  protected override getSocketLabel(): string {
+    return 'Lobby websocket';
   }
 }

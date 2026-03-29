@@ -20,6 +20,7 @@ export interface GameInfo {
   teams: TeamInfo[];
   turnOrder: TurnOrderEntry[];
   gameFinished: boolean;
+  boardSeed: number;
 }
 
 export interface GameOutcome {
@@ -78,10 +79,12 @@ export interface OfferResponse {
   type: OfferType;
   playerId: number;
   offerResult: OfferResult;
+  teamId: number;
 }
 
 export interface OfferRequest {
   type: OfferType;
   isRejection: boolean;
+  teamId: number;
 }
 

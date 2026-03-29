@@ -4,7 +4,7 @@
   padding: 2rem;
   display: flex;
   flex-direction: column;
-  transition: all var(--transition-slow);
+  transition: transform var(--transition-slow), border-color var(--transition-slow);
   cursor: pointer;
   height: 100%;
   justify-content: center;
@@ -24,10 +24,10 @@
       gap: 0.5rem;
       font-size: 1.25rem;
       margin-bottom: 1rem;
-      transition: all var(--transition-slow);
+      transition: color var(--transition-slow);
 
       lucide-icon {
-        transition: all var(--transition-slow);
+        transition: color var(--transition-slow);
       }
     }
     .card-body{
@@ -43,7 +43,7 @@
       align-self: end;
       gap: 0.5rem;
       color: var(--color-primary);
-      transition: all var(--transition-slow);
+      transition: transform var(--transition-slow), color var(--transition-slow);
 
       .arrow {
         margin-top: auto;
@@ -73,7 +73,7 @@
   }
 
   .bg-parallax{
-    transition: all var(--transition-slow);
+    transition: transform var(--transition-slow);
     position: absolute;
     inset: 0;
 
@@ -105,6 +105,31 @@
       to {
         -webkit-mask-position: -50px 50px;
         mask-position: -50px 50px;
+      }
+    }
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .feature-card {
+    .bg-parallax {
+      transform: none !important;
+
+      .bg-pattern {
+        animation: none;
+        transform: none !important;
+      }
+    }
+
+    &:hover {
+      transform: none;
+
+      .card-footer {
+        transform: none;
+      }
+
+      .bg-parallax {
+        transform: none;
       }
     }
   }

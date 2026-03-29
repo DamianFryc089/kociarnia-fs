@@ -31,13 +31,13 @@ public class BoardFactory {
     }
 
 
-    public Board createFromId(int id, int teamCount) {
+    public Board createFromId(int id, int teamCount, int seed) {
         BoardDefinition def = definitions.get(id);
         if (def == null) throw new IllegalArgumentException("Unknown board ID: " + id);
 
-        def.validate(teamCount);
+        def.validate(teamCount, seed);
         try{
-            return def.create();
+            return def.create(seed);
         }catch (Exception e)
         {
             log.error("Error creating a new board: {}", e.getMessage());

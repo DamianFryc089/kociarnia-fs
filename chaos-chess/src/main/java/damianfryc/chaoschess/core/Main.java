@@ -50,7 +50,7 @@ public class Main {
         );
 
         int boardId = args.length == 1 ? Integer.parseInt(args[0]) : 1;
-        Board board = boardFactory.createFromId(boardId, teams.size());
+        Board board = boardFactory.createFromId(boardId, teams.size(), 0);
         Game game = new Game(board, teams, "TEST GAME");
 
         PlayerConsoleInput consoleInteraction = new PlayerConsoleInput();

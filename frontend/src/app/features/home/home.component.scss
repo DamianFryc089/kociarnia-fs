@@ -160,11 +160,14 @@
         gap: 8px;
         text-decoration: none;
         color: inherit;
-        transition: transform 0.2s ease, color 0.2s ease;
+        margin: 0 6px;
+        transition: transform 0.2s ease, color 0.2s ease, letter-spacing 0.2s ease, margin 0.2s ease;
 
         &:hover {
           color: var(--color-primary);
           transform: translateY(-2px);
+          letter-spacing: 2px;
+          margin: 0;
         }
 
         span {

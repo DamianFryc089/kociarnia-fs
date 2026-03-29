@@ -36,6 +36,16 @@ public class SmallChess4Players implements BoardDefinition {
     }
 
     @Override
+    public int getWidth() {
+        return 9;
+    }
+
+    @Override
+    public int getHeight() {
+        return 9;
+    }
+
+    @Override
     public Board create() {
         Board board = new Board(getId(), getWidth(), getHeight());
         PieceFactory pieceFactory = new PieceFactory(board);
@@ -63,15 +73,15 @@ public class SmallChess4Players implements BoardDefinition {
         pieceFactory.setTeamId(2);
         List<Piece> thirdTeamPieces = pieceFactory.createRectangleOfPieces(
                 new int[]{1, 1},
-                new int[]{3, 7},
+                new int[]{4, 8},
                 List.of(new PawnMovement())
         );
 
-        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 7}, List.of(new RookMoveset())));
-        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 6}, List.of(new KnightMoveset())));
-        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 5}, List.of(new QueenMoveset())));
-        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 4}, List.of(new KingMoveset())));
-        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 3}, List.of(new BishopMoveset())));
+        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 8}, List.of(new RookMoveset())));
+        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 7}, List.of(new KnightMoveset())));
+        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 6}, List.of(new QueenMoveset())));
+        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 5}, List.of(new KingMoveset())));
+        thirdTeamPieces.add(pieceFactory.createPiece(new int[]{0, 4}, List.of(new BishopMoveset())));
 
 
         // Team 3 mirrored

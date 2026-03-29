@@ -1,6 +1,5 @@
 import {inject, Injectable} from '@angular/core';
 import {AuthService} from '../auth.service';
-import {webSocket, WebSocketSubject} from 'rxjs/webSocket';
 import {Subject} from 'rxjs';
 import {
   ActionRequest,
@@ -14,14 +13,13 @@ import {
 import {WsMessage} from '../../models/chess/chess-lobby-ws.models';
 import {ChatMessageIn, ChatMessageOut} from '../../models/chess/chess-chat.models';
 import {EnvDataService} from '../env-data.service';
+import {BaseWsService} from '../base-ws.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ChessGameWsService {
+export class ChessGameWsService extends BaseWsService {
   private readonly auth = inject(AuthService);
-  private socket$!: WebSocketSubject<WsMessage>;
-
   private readonly envData = inject(EnvDataService);
   private readonly WS_API_URL = this.envData.getWSUrl + '/ws/games';
 
@@ -29,35 +27,24 @@ export class ChessGameWsService {
   public offer$ = new Subject<OfferResponse>();
   public gameState$ = new Subject<GameStateValue>();
   public chatMessages$ = new Subject<ChatMessageOut>();
-  public moves$ = new Subject<ActionResult>();
+  public actions$ = new Subject<ActionResult>();
   public endGame$ = new Subject<GameOutcome>();
-  public onError$ = new Subject<void>();
 
-  public connect(gameId: string): void {
+  protected buildUrl(gameId: string): string {
     const token = this.auth.currentUser()?.token;
-    let WS_URL = this.WS_API_URL + '/' + gameId;
-    if (token)
-      WS_URL += `?token=${token}`;
-
-    this.socket$ = webSocket<WsMessage>({
-      url: WS_URL,
-      closeObserver: {
-        next: (closeEvent: CloseEvent) => {
-          if (closeEvent.code != 1000) {
-            this.onError$.next();
-          }
-        }
-      }
-    });
-
-    this.socket$.subscribe({
-      next: (msg) => this.handleMessage(msg),
-      error: (err) => console.error('WebSocket Error:', err),
-      complete: () => console.log('WebSocket Closed')
-    });
+    let wsUrl = `${this.WS_API_URL}/${gameId}`;
+    if (token) {
+      wsUrl += `?token=${token}`;
+    }
+    return wsUrl;
   }
 
-  private handleMessage(msg: WsMessage): void {
+  protected requestInitialState(): void {
+    this.requestGameInfo();
+    this.requestGameState();
+  }
+
+  protected handleApplicationMessage(msg: WsMessage): void {
     switch (msg.type) {
       case 'GAME_INFO':
         this.gameInfo$.next(msg.payload);
@@ -69,7 +56,7 @@ export class ChessGameWsService {
         this.chatMessages$.next(msg.payload);
         break;
       case 'ACTION_RESPONSE':
-        this.moves$.next(msg.payload);
+        this.actions$.next(msg.payload);
         break;
       case 'GAME_OUTCOME':
         this.endGame$.next(msg.payload);
@@ -78,33 +65,34 @@ export class ChessGameWsService {
         this.offer$.next(msg.payload);
         break;
       case 'ERROR':
-        console.warn("Game Ws error: " + msg.payload);
+        console.warn('Game ws error:', msg.payload);
         break;
-
       default:
         console.warn('Unknown message type:', msg.type);
     }
   }
 
   public sendAction(action: ActionRequest): void {
-    this.socket$.next({type: 'ACTION', payload: action});
+    this.send({type: 'ACTION', payload: action});
   }
 
   public sendChatMessage(message: ChatMessageIn): void {
-    this.socket$.next({type: 'CHAT_MESSAGE', payload: message});
+    this.send({type: 'CHAT_MESSAGE', payload: message});
   }
 
   public requestGameState(): void {
-    this.socket$.next({type: 'REQUEST_GAME_STATE'});
+    this.send({type: 'REQUEST_GAME_STATE'});
   }
 
-  public disconnect(): void {
-    if (this.socket$) {
-      this.socket$.complete();
-    }
+  public requestGameInfo(): void {
+    this.send({type: 'REQUEST_GAME_INFO'});
   }
 
   public handleOffer(offerRequest: OfferRequest) {
-    this.socket$.next({type: 'OFFER_REQUEST', payload: offerRequest});
+    this.send({type: 'OFFER_REQUEST', payload: offerRequest});
+  }
+
+  protected override getSocketLabel(): string {
+    return 'Game websocket';
   }
 }

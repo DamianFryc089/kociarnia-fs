@@ -48,7 +48,8 @@ public class GameMapper {
                 game.name,
                 getDtoList(game.teams),
                 game.getTurnOrder(),
-                game.board.getId()
+                game.board.getId(),
+                game.board.getSeed()
         );
     }
 
@@ -84,6 +85,7 @@ public class GameMapper {
                 gameEntity.getId(),
                 gameEntity.getName(),
                 gameEntity.getBoardId(),
+                gameEntity.getBoardSeed(),
                 gameEntity.getStartedAt(),
                 gameEntity.getFinishedAt(),
                 toTeamInfoList(gameEntity.getTeamsEntity()),

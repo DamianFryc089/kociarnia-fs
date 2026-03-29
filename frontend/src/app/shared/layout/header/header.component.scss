@@ -46,7 +46,7 @@
 
   .logo {
     cursor: pointer;
-    color: var(--color-text-inverted);
+    color: #1A1A1A;
     font-size: min(2rem, 5vw);
 
     font-weight: 800;
@@ -83,7 +83,7 @@
     }
 
     .welcome-text {
-      color: var(--color-text-inverted);
+      color: #1A1A1A;
 
       @media (max-width: $size-tablet){
         display: none;

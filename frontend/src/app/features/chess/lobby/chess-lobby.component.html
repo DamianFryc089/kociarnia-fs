@@ -38,13 +38,14 @@
             </span>
       </div>
 
-
-      <select name="selectedBoardId" [(ngModel)]="selectedBoardId" (change)="onBoardChange()"
-              [disabled]="!canEditGame()">
-        @for (board of availableBoards(); track board.boardId) {
-          <option [value]="board.boardId">{{ board.name }} ({{ board.width }}x{{ board.height }})</option>
-        }
-      </select>
+      <mws-lobby-board-config
+        [availableBoards]="availableBoards()"
+        [selectedBoardId]="selectedBoardId"
+        [boardSeed]="state.boardSeed"
+        [disabled]="!canEditGame()"
+        (boardChanged)="onBoardChange($event)"
+        (seedChanged)="onSeedChange($event)"
+      />
 
       @if (selectedBoard(); as board) {
         <div class="card-dark board-info">

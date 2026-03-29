@@ -7,6 +7,7 @@ public record LobbyResponse(
             int lobbyId,
             long ownerId,
             int boardId,
+            int boardSeed,
             List<List<Long>> teams,
             boolean isPrivate,
             boolean isOpen,

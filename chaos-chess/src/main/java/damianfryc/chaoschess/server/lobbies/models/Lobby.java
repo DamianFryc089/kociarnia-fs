@@ -17,4 +17,6 @@ public class Lobby {
     private Set<Long> playersInLobby;
     private List<List<Long>> teams;
     private int boardId;
+    @Builder.Default
+    private int boardSeed = 0;
 }

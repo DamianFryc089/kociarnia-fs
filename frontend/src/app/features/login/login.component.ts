@@ -1,8 +1,9 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
+import {Component, inject, OnInit, PLATFORM_ID, signal} from '@angular/core';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '../../core/services/auth.service';
-import {CommonModule} from '@angular/common';
+
 import {ErrorResponse} from '../../core/models/error.models';
 import {FormResultComponent} from '../../shared/layout/error-field/form-result.component';
 import {AuthRequest, RegisterRequest} from '../../core/models/auth.models';
@@ -10,15 +11,18 @@ import {AuthRequest, RegisterRequest} from '../../core/models/auth.models';
 @Component({
   selector: 'mws-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormResultComponent],
+  imports: [ReactiveFormsModule, FormResultComponent],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
+  private static readonly GOOGLE_RETURN_URL_KEY = 'google_login_return_url';
+
   private readonly fb = inject(FormBuilder);
   protected readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly platformId = inject(PLATFORM_ID);
 
   errorMessage = signal<ErrorResponse | undefined>(undefined);
   successMessage = signal<string | undefined>(undefined);
@@ -47,6 +51,15 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+  }
+
+  protected startGoogleLogin(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    sessionStorage.setItem(LoginComponent.GOOGLE_RETURN_URL_KEY, this.returnUrl);
+    globalThis.location.href = this.authService.getGoogleLoginUrl();
   }
 
   protected changeMode(mode: "LOGIN" | "REGISTER") {

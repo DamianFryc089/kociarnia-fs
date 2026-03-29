@@ -9,10 +9,11 @@ import {
   model,
   OnDestroy,
   output,
+  PLATFORM_ID,
   signal
 } from '@angular/core';
 import {ActionRequest, StateChange} from '../../../../core/models/chess/chess-game-ws.models';
-import {NgOptimizedImage} from '@angular/common';
+import {isPlatformBrowser, NgOptimizedImage} from '@angular/common';
 
 @Component({
   selector: 'mws-chess-board',
@@ -24,6 +25,7 @@ import {NgOptimizedImage} from '@angular/common';
 })
 export class ChessBoardComponent implements OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly platformId = inject(PLATFORM_ID);
   boardInput = model.required<string[][]>();
   boardRotation = input(0);
   actionRequest = output<ActionRequest>();
@@ -39,13 +41,17 @@ export class ChessBoardComponent implements OnDestroy {
 
   promotionInfo = signal<{ x: number, y: number, pieceTypes: string[], wasYourTurn: boolean } | null>(null)
   promoSize = signal("32px");
-  private readonly resizeObserver = new ResizeObserver(() => {
-    const info = this.promotionInfo();
-    if (info != null) this.needPromotionAnimation(info.x, info.y);
-  });
+  private readonly resizeObserver: ResizeObserver | null;
 
   constructor() {
-    this.resizeObserver.observe(this.elementRef.nativeElement);
+    this.resizeObserver = isPlatformBrowser(this.platformId) && typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+        const info = this.promotionInfo();
+        if (info != null) this.needPromotionAnimation(info.x, info.y);
+      })
+      : null;
+
+    this.resizeObserver?.observe(this.elementRef.nativeElement);
     this.destroyRef.onDestroy(() => {
       this.isDestroyed = true;
     });
@@ -232,7 +238,7 @@ export class ChessBoardComponent implements OnDestroy {
 
 
   ngOnDestroy() {
-    this.resizeObserver.disconnect();
+    this.resizeObserver?.disconnect();
   }
 
   private needPromotionAnimation(fx: number, fy: number) {
@@ -279,10 +285,6 @@ export class ChessBoardComponent implements OnDestroy {
       easing: 'ease-in-out',
       fill: 'forwards'
     });
-
-    // anim.finished.then(() => {
-    //   pieceEl.innerHTML = change.promotionTo;
-    // })
 
     return anim.finished as any;
   }

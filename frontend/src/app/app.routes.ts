@@ -9,6 +9,7 @@ import {ErrorComponent} from './features/error/error.component';
 import {ChessLobbyComponent} from './features/chess/lobby/chess-lobby.component';
 import {ChessGameComponent} from './features/chess/game/chess-game.component';
 import {FreeplayComponent} from './features/chess/freeplay/freeplay.component';
+import {LoginCallbackComponent} from './features/login/login-callback/login-callback.component';
 
 export const routes: Routes = [
   // No Header
@@ -21,12 +22,21 @@ export const routes: Routes = [
     data: {headerTitle: "Kociarnia", title: 'Kociarnia'},
     children: [
       {path: 'login', component: LoginComponent, title: 'Kociarnia - Login'},
+      {path: 'login/callback', component: LoginCallbackComponent, title: 'Kociarnia - Login'},
+
       {
-        path: 'cat-reactions', component: CatReactionsComponent,
+        path: 'cat-reactions',
+        component: CatReactionsComponent,
         title: 'Kociarnia - Cat Reactions',
         data: {headerTitle: "CatReactions"},
       },
-      {path: 'daily-cat', component: DailyCatComponent, title: 'Kociarnia - Daily Cat'},
+
+      {
+        path: 'daily-cat',
+        component: DailyCatComponent,
+        title: 'Kociarnia - Daily Cat',
+        data: {headerTitle: "DailyCat"},
+      },
 
       {
         path: 'chaos-chess',
@@ -43,5 +53,5 @@ export const routes: Routes = [
     ]
   },
 
-  {path: "**", component: ErrorComponent, title: 'Log in to Kociarnia'},
+  {path: "**", component: ErrorComponent, title: 'Kociarnia - Not Found'},
 ];

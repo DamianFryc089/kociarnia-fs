@@ -8,6 +8,7 @@ import {ChessPlayerNameComponent} from './shared/player-name/chess-player-name.c
 import {catchError, EMPTY, interval, startWith, switchMap, take} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChessGameService} from '../../core/services/chess/chess-game.service';
+import {ChessPlayerService} from '../../core/services/chess/chess-player.service';
 
 @Component({
   selector: 'mws-chaos-chess',
@@ -25,12 +26,14 @@ export class ChaosChessMenuComponent {
   private readonly router = inject(Router);
   private readonly lobbyService = inject(ChessLobbyService);
   private readonly gameService = inject(ChessGameService);
+  private readonly playerService = inject(ChessPlayerService);
   private readonly destroyRef = inject(DestroyRef);
 
   lobbyIdInput = signal('');
   gameIdInput = signal('');
 
   openLobbies = signal<LobbyBrief[]>([]);
+  onlinePlayers = signal(0);
 
   constructor() {
     afterNextRender(() => {
@@ -48,6 +51,17 @@ export class ChaosChessMenuComponent {
       .subscribe({
         next: (data) => this.openLobbies.set(data),
         error: (err) => console.error('Error loading lobbies:', err)
+      });
+
+    interval(30000)
+      .pipe(
+        startWith(0),
+        switchMap(() => this.playerService.getOnlinePlayerCount()),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (data) => this.onlinePlayers.set(data.count),
+        error: (err) => console.error('Error loading online player count:', err)
       });
   }
 

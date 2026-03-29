@@ -4,5 +4,6 @@ public enum ChangeType {
     MOVE,
     REMOVE,
     NEED_PROMOTION,
-    PROMOTION
+    PROMOTION,
+    TEAM_STATUS
 }

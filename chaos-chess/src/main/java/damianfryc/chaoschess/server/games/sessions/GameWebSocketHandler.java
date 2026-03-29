@@ -58,6 +58,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
                 case "CHAT_MESSAGE" -> gameMessageHandler.handleChatMessage(playerContext,
                         WsGameMessageMapper.parsePayload(payloadMessage.payload(), ChatMessageIn.class)
                 );
+                case "PING" -> WsBroadcaster.toSession(playerContext.session(), new TextMessage("{\"type\":\"PONG\"}"));
                 case "REQUEST_GAME_STATE" -> gameMessageHandler.sendGameState(playerContext);
                 case "REQUEST_GAME_INFO" -> gameMessageHandler.sendGameInfo(playerContext);
                 case "OFFER_REQUEST" -> gameMessageHandler.handleOffer(playerContext,
@@ -66,23 +67,32 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
                         WsGameMessageMapper.errorMessage("Unknown message type")
                 );
             }
-        } catch (JacksonException e) {
+        } catch (JacksonException | IllegalStateException e) {
             try {
                 session.close(CloseStatus.BAD_DATA);
             } catch (IOException ignored) {
+                // ignored
             }
         } catch (Exception e) {
             try {
                 log.error("WebSocket handler failed", e);
                 WsBroadcaster.toSession(session, WsGameMessageMapper.errorMessage(e.getMessage()));
             } catch (IOException ignored) {
+                // ignored
             }
         }
     }
 
 
     @Override
+    public void handleTransportError(WebSocketSession session, Throwable exception) {
+        log.warn("Game websocket transport error for session {}: {}", session.getId(), exception.getMessage(), exception);
+    }
+
+    @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        log.info("Game websocket closed for session {} with code {} and reason {}",
+                session.getId(), status.getCode(), status.getReason());
         gameMessageHandler.unregisterSession(session);
     }
 }

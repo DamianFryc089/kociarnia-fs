@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, inject, PLATFORM_ID, signal} from '@angular/core';
-import {CommonModule, isPlatformBrowser} from '@angular/common';
+import {isPlatformBrowser} from '@angular/common';
 import {fromEvent, throttleTime} from 'rxjs';
 import {Paw} from './Paw';
 import {LucideAngularModule, PawPrint} from 'lucide-angular';
@@ -8,7 +8,7 @@ import {OptionsService} from '../../../core/services/options.service';
 @Component({
   selector: 'mws-cat-trails',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule],
+  imports: [LucideAngularModule],
   templateUrl: './cat-trails.component.html',
   styleUrls: ['./cat-trails.component.scss']
 })
@@ -33,7 +33,7 @@ export class CatTrailsComponent implements AfterViewInit {
 
     const distX = x - this.lastX;
     const distY = y - this.lastY;
-    const distance = Math.sqrt(distX * distX + distY * distY);
+    const distance = Math.hypot(distX, distY);
 
     if (distance < 50) {
       return;

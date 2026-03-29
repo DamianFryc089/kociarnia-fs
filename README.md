@@ -9,7 +9,7 @@ gaming systems.
 The crown jewel of this workshop is **ChaosChess** - a platform designed for those who want to experience chess without
 the burden of endless theory, focusing instead on unpredictable variants and multi-team chaos.
 
-The project is hosted and available at `https://kociarnia.fun/`.
+The project is hosted and available at [kociarnia.fun](https://kociarnia.fun/).
 
 ## Project Structure & Architecture
 
@@ -22,21 +22,21 @@ The backend is built as a multi-module Maven project, allowing for high maintain
 
 * **`runner`**: The main entry point of the Spring Boot application. It handles the bootstrap process, manages
   environment-specific properties, and orchestrates the integration of all other modules.
-* **`core`**: The security and infrastructure foundation. It houses **Spring Security** configurations, stateless **JWT
-  ** authentication, user management, and global error handling strategies.
+* **`core`**: The security and infrastructure foundation. It houses **Spring Security** configurations, stateless **JWT**
+  authentication, optional **Google OAuth** login flow, user management, and global error handling strategies.
 * **`chaos-chess`**: The dedicated module for game mechanics and real-time interaction.
     * **`core` package**: Pure, framework-agnostic Java logic responsible for board geometry, move validation, and
       complex team turn rotations.
     * **`server` package**: The Spring-powered layer that manages **WebSockets**, lobby lifecycles, and bi-directional
       game synchronization.
 
-### Frontend (Angular 19)
+### Frontend (Angular 21)
 
 The client-side application serves as the unified hub for the "Kociarnia" ecosystem:
 
 * **`frontend`**: A modern Angular application utilizing **Signals** for reactive state management. It acts as the main
-  project navigator, handles user authentication flows, and houses the responsive multiplayer chess interface. Served
-  via **Nginx**, which also acts as a Reverse Proxy for the backend API.
+  project navigator, handles standard and Google-based authentication flows, and houses the responsive multiplayer chess
+  interface. Served via **Nginx**, which also acts as a Reverse Proxy for the backend API.
 
 ## Featured Projects
 
@@ -47,6 +47,16 @@ The client-side application serves as the unified hub for the "Kociarnia" ecosys
   resignations, and "undo" requests).
 * **Team Dynamics:** Unique turn rotations based on team order, allowing for cooperative or chaotic gameplay.
 * **Mobile-First:** Fully responsive design with future PWA support for offline access.
+
+## Authentication
+
+The application supports:
+
+* standard JWT-based authentication
+* optional Google OAuth login
+
+Google login can be disabled by leaving the Google OAuth environment variables unset or using the placeholder values
+from `.env.example`.
 
 ### Kociarnia Features (Upcoming)
 
@@ -59,7 +69,7 @@ The client-side application serves as the unified hub for the "Kociarnia" ecosys
 | Layer         | Technologies                                               |
 |:--------------|:-----------------------------------------------------------|
 | **Backend**   | Java 21, Spring Boot 4.1.0-M1, Spring Security, JWT, Maven |
-| **Frontend**  | Angular 19, TypeScript, RxJS, Nginx                        |
+| **Frontend**  | Angular 21, TypeScript, RxJS, Nginx                        |
 | **Real-time** | WebSockets                                                 |
 | **Databases** | PostgreSQL, H2 (Testing)                                   |
 | **DevOps**    | Docker, Docker Compose                                     |
@@ -81,6 +91,10 @@ The client-side application serves as the unified hub for the "Kociarnia" ecosys
    ```bash
    cp .env.example .env
    ```
+   Configure Google OAuth only if you want Google login enabled:
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+   - `GOOGLE_REDIRECT_URI`
 3. **Run with Docker:**
    ```bash
    docker-compose up --build

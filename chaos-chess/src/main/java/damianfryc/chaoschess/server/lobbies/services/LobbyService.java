@@ -60,6 +60,7 @@ public class LobbyService {
                 .playersInLobby(new HashSet<>())
                 .isPrivate(false)
                 .boardId(defaultBoard.getId())
+                .boardSeed(0)
                 .teams(emptyTeams)
                 .build();
         lobbies.put(nextLobbyId, lobby);
@@ -79,6 +80,7 @@ public class LobbyService {
             throw new IllegalAccessException("Lobby is closed. Only the host can make changes.");
 
         lobby.setBoardId(request.boardId());
+        lobby.setBoardSeed(request.boardSeed());
 
         List<Long> requestedIds = request.teams().stream().flatMap(Collection::stream).toList();
         if (!lobby.getPlayersInLobby().containsAll(requestedIds))
@@ -138,7 +140,10 @@ public class LobbyService {
                         def.getDescription(),
                         def.getRequiredTeams(),
                         def.getWidth(),
-                        def.getHeight()
+                        def.getHeight(),
+                        def.supportsSeed(),
+                        def.getMinSeed(),
+                        def.getMaxSeed()
                 ))
                 .toList();
         return new BoardsDataResponse(boards);
