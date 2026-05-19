@@ -15,18 +15,21 @@
 
 .msg-bubble {
   background: rgba(255, 255, 255, 0.05);
-  padding: 8px 12px;
-  margin-bottom: 8px;
-
+  padding: 2px 8px;
+  margin-bottom: 4px;
   word-wrap: break-word;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   max-width: 100%;
+  font-size: 0.9rem;
 
   .sender {
     color: var(--color-primary-hover);
     font-weight: bold;
     margin-right: 5px;
+  }
+  .content {
+    word-break: break-all;
   }
 }
 

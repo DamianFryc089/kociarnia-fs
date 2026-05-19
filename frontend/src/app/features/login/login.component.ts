@@ -7,11 +7,12 @@ import {AuthService} from '../../core/services/auth.service';
 import {ErrorResponse} from '../../core/models/error.models';
 import {FormResultComponent} from '../../shared/layout/error-field/form-result.component';
 import {AuthRequest, RegisterRequest} from '../../core/models/auth.models';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-login',
   standalone: true,
-  imports: [ReactiveFormsModule, FormResultComponent],
+  imports: [ReactiveFormsModule, FormResultComponent, TranslocoPipe],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
@@ -125,7 +126,7 @@ export class LoginComponent implements OnInit {
           this.changeMode("LOGIN");
           this.authForm.reset();
           this.errorMessage.set(undefined);
-          this.successMessage.set("Account registered!");
+          this.successMessage.set("login.status.registered");
         },
         error: (err) => this.handleError(err)
       });

@@ -1,8 +1,6 @@
-<footer class="main-footer">
-  <div class="footer-content">
-    <p>
-      Created by Damian Fryc, with love to cats
-      <lucide-icon [img]="HeartIcon" />
+<footer class="bg-(--color-secondary-whiter) text-(--color-text-muted) py-4 mt-auto border-t-2 border-(--color-secondary)">
+    <p class="m-auto text-center text-sm">
+      {{ 'layout.footer.createdBy' | transloco }}
+      <lucide-icon [img]="HeartIcon" class="text-(--color-primary)" />
     </p>
-  </div>
 </footer>

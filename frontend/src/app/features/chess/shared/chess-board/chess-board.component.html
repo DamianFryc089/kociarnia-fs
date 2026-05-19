@@ -11,6 +11,7 @@
       <div class="square"
            [attr.data-pos]="pos.x + '-' + pos.y"
            [class.dark]="(pos.x + pos.y) % 2 === 0"
+           [class.last-move]="isLastMoveSquare(pos.x, pos.y)"
            [class.selected]="selectedSquare()?.[0] === pos.x && selectedSquare()?.[1] === pos.y"
            (click)="handleSquareClick(pos.x, pos.y)">
 

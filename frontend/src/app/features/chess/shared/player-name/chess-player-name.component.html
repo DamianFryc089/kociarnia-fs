@@ -5,13 +5,12 @@
     <div class="stats-tooltip"
          [style.top.px]="tooltipTop"
          [style.left.px]="tooltipLeft">
-
-      <div class="tooltip-header">{{ p.name + ' : ' + p.id}}</div>
+      <div class="tooltip-header">{{p.name}} : {{p.id}}</div>
       <div class="stats-grid">
-        <span class="games">Games: {{p.gamesPlayed}}</span>
-        <span class="win">Wins: {{ p.wins }}</span>
-        <span class="loss">Losses: {{ p.losses }}</span>
-        <span class="draw">Draws: {{ p.draws }}</span>
+        <span class="games">{{ 'common.labels.games' | transloco }}: {{p.gamesPlayed}}</span>
+        <span class="win">{{ 'common.labels.wins' | transloco }}: {{ p.wins }}</span>
+        <span class="loss">{{ 'common.labels.losses' | transloco }}: {{ p.losses }}</span>
+        <span class="draw">{{ 'common.labels.draws' | transloco }}: {{ p.draws }}</span>
       </div>
     </div>
   }

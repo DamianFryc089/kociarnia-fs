@@ -11,7 +11,7 @@ import {LucideAngularModule, LucideIconData} from 'lucide-angular';
 })
 export class FeatureCardComponent {
   icon = input.required<LucideIconData>();
-  iconName = input.required<string>();
+  parallaxIcon = input.required<string>();
   title = input.required<string>();
   link = input.required<string>();
   footerText = input<string>('View Module');

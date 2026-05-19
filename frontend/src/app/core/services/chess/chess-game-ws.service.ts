@@ -9,10 +9,10 @@ import {
   GameStateValue,
   OfferRequest,
   OfferResponse
-} from '../../models/chess/chess-game-ws.models';
-import {WsMessage} from '../../models/chess/chess-lobby-ws.models';
+} from '../../models/chess/chess-game.models';
+import {WsMessage} from '../../models/chess/chess-lobby.models';
 import {ChatMessageIn, ChatMessageOut} from '../../models/chess/chess-chat.models';
-import {EnvDataService} from '../env-data.service';
+import {ApiConfigService} from '../api-config.service';
 import {BaseWsService} from '../base-ws.service';
 
 @Injectable({
@@ -20,8 +20,8 @@ import {BaseWsService} from '../base-ws.service';
 })
 export class ChessGameWsService extends BaseWsService {
   private readonly auth = inject(AuthService);
-  private readonly envData = inject(EnvDataService);
-  private readonly WS_API_URL = this.envData.getWSUrl + '/ws/games';
+  private readonly apiConf = inject(ApiConfigService);
+  private readonly WS_API_URL = this.apiConf.wsUrl + '/games';
 
   public gameInfo$ = new Subject<GameInfo>();
   public offer$ = new Subject<OfferResponse>();
@@ -31,10 +31,10 @@ export class ChessGameWsService extends BaseWsService {
   public endGame$ = new Subject<GameOutcome>();
 
   protected buildUrl(gameId: string): string {
-    const token = this.auth.currentUser()?.token;
     let wsUrl = `${this.WS_API_URL}/${gameId}`;
+    const token = this.auth.accessToken;
     if (token) {
-      wsUrl += `?token=${token}`;
+      wsUrl += `?accessToken=${token}`;
     }
     return wsUrl;
   }

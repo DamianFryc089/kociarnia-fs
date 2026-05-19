@@ -1,9 +1,9 @@
 <section class="card-dark google-auth-card">
   @if (isLoading()) {
-    <p>Finishing Google login...</p>
+    <p>{{ 'login.google.finishing' | transloco }}</p>
   } @else {
-    <h2>Google login failed</h2>
+    <h2>{{ 'login.google.failed' | transloco }}</h2>
     <mws-form-result [error]="errorMessage()"/>
-    <a routerLink="/login" class="btn-v1">Back to login</a>
+    <a routerLink="/login" class="btn-v1">{{ 'common.actions.backToLogin' | transloco }}</a>
   }
 </section>

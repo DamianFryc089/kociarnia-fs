@@ -1,7 +1,8 @@
 import {Component, ElementRef, HostListener, inject, signal} from '@angular/core';
-import {LucideAngularModule, Moon, PawPrint, Sun, Wrench, X} from 'lucide-angular';
+import {LucideAngularModule, Moon, PawPrint, Sun, Volume1, Volume2, VolumeX, Wrench, X} from 'lucide-angular';
 import {OptionsService} from '../../../core/services/options.service';
 import {CdkDrag, CdkDragEnd, CdkDragStart} from '@angular/cdk/drag-drop';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-options',
@@ -9,7 +10,8 @@ import {CdkDrag, CdkDragEnd, CdkDragStart} from '@angular/cdk/drag-drop';
   templateUrl: './options.component.html',
   imports: [
     LucideAngularModule,
-    CdkDrag
+    CdkDrag,
+    TranslocoPipe
   ],
   styleUrl: './options.component.scss'
 })
@@ -51,10 +53,16 @@ export class OptionsComponent {
     }
   }
 
+  toggleSound() {
+    if (!this.isDragging()) {
+      this.optionsService.toggleSound();
+    }
+  }
+
   toggleLanguage() {
-    // if (!this.isDragging()) {
-    //   this.optionsService.toggleLanguage();
-    // }
+    if (!this.isDragging()) {
+      this.optionsService.toggleLanguage();
+    }
   }
 
   openOptions() {
@@ -63,11 +71,25 @@ export class OptionsComponent {
     }
   }
 
+  get soundIcon() {
+    switch (this.optionsService.soundLevel()) {
+      case 0:
+        return this.volumeOffIcon;
+      case 0.5:
+        return this.volumeHalfIcon;
+      default:
+        return this.volumeIcon;
+    }
+  }
+
   protected readonly moonIcon = Moon
   protected readonly sunIcon = Sun;
   protected readonly xIcon = X;
   protected readonly wrenchIcon = Wrench;
   protected readonly pawsIcon = PawPrint;
+  protected readonly volumeHalfIcon = Volume1;
+  protected readonly volumeIcon = Volume2;
+  protected readonly volumeOffIcon = VolumeX;
 
   @HostListener('document:click', ['$event'])
   protected onDocumentClick(event: Event) {

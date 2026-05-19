@@ -2,13 +2,15 @@ import {Component, computed, inject} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {AuthService} from '../../core/services/auth.service';
 import {FeatureCardComponent} from './components/feature-card/feature-card.component';
-import {Cat, Github, Linkedin, LogIn, LogOut, LucideAngularModule, Mail, PawPrint, Swords} from 'lucide-angular';
+import {Cat, Github, LogIn, LogOut, LucideAngularModule, Mail, PawPrint, Swords} from 'lucide-angular';
 import {ShoutDirective} from '../../shared/directives/shout.directive';
+import {TranslocoPipe} from '@jsverse/transloco';
+import {ContactItemComponent} from '../../shared/layout/contact-item/contact-item.component';
 
 @Component({
   selector: 'mws-home',
   standalone: true,
-  imports: [RouterLink, FeatureCardComponent, LucideAngularModule, ShoutDirective],
+  imports: [RouterLink, FeatureCardComponent, LucideAngularModule, ShoutDirective, TranslocoPipe, ContactItemComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -29,7 +31,6 @@ export class HomeComponent {
   readonly PawPrintIcon = PawPrint;
   readonly mailIcon = Mail;
   readonly githubIcon = Github
-  readonly linkedInIcon = Linkedin
 
   readonly chessWords: string[] = ["Check!", "Checkmate!", "En Passant!", "Castling!", "Promotion!", "Stalemate!", "Fork!", "Pin!", "Discovered Attack!"];
   readonly dailyCatWords: string[] = ["Meow!", "Purr!", "ᓚ₍⑅^..^₎♡", "≽^•⩊•^≼", ":333!", "Nya!", "Miaow!", ":3"];

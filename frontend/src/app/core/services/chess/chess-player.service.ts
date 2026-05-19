@@ -2,7 +2,7 @@ import {afterNextRender, effect, inject, Injectable, signal} from '@angular/core
 import {HttpClient} from '@angular/common/http';
 import {bufferTime, filter, Subject} from 'rxjs';
 import {OnlineCountValue, PlayerData} from '../../models/chess/chess-player.models';
-import {EnvDataService} from '../env-data.service';
+import {ApiConfigService} from '../api-config.service';
 import {AuthService} from '../auth.service';
 
 @Injectable({
@@ -12,8 +12,8 @@ export class ChessPlayerService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
 
-  private readonly envData = inject(EnvDataService);
-  private readonly API_URL = this.envData.baseUrl;
+  private readonly apiConf = inject(ApiConfigService);
+  private readonly API_URL = this.apiConf.baseUrl;
 
   public me = signal<PlayerData | null>(null);
   public playersCache: Record<string, PlayerData> = {};

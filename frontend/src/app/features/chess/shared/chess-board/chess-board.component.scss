@@ -31,6 +31,14 @@
   background-color: var(--color-primary) !important;
 }
 
+.square.last-move {
+  background-color: rgb(179, 179, 179);
+}
+
+.square.dark.last-move {
+  background-color: rgb(132, 132, 132);
+}
+
 .piece {
   font-weight: bold;
   font-size: min(3cqw, 1.2rem);

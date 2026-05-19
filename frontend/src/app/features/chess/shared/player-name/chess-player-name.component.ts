@@ -2,12 +2,11 @@ import {afterNextRender, Component, DestroyRef, effect, inject, input, signal, W
 import {PlayerData} from '../../../../core/models/chess/chess-player.models';
 import {ChessPlayerService} from '../../../../core/services/chess/chess-player.service';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-chess-player-name',
-  imports: [
-
-  ],
+  imports: [TranslocoPipe],
   templateUrl: './chess-player-name.component.html',
   styleUrl: './chess-player-name.component.scss'
 })

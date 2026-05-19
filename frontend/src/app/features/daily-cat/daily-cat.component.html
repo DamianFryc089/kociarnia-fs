@@ -1,3 +1,53 @@
-<div class="oops">
-  Oops! This section is under construction. Visit regularly so you won’t miss new awesome content.
-</div>
+
+@if (screenSmall() && !showSidebar())
+{
+  <button class="btn-v1 fixed top-20 left-4 z-50" (click)="toggleSidebar()">
+    <lucide-icon [name]="Menu"/>
+  </button>
+}
+
+<aside class="grow-0 shrink-0 flex flex-col gap-4 w-48 bg-(--color-bg) p-4 rounded-lg"
+       [class.sidebar-hidden]="!showSidebar()" [class.sidebar-overlay]="screenSmall() && showSidebar()">
+  @if (screenSmall() && showSidebar())
+  {
+    <button class="btn-v1" (click)="toggleSidebar()">
+      <lucide-icon [name]="Menu"/>
+    </button>
+  }
+  <div class="flex flex-col gap-1">
+    <h2 class="sidebar-category-header">{{ 'dailyCat.sidebar.menu' | transloco }}</h2>
+    <button routerLink="todays-cat" routerLinkActive="sidebar-button-active" class="btn-v1 sidebar-button">
+      <lucide-icon [name]="Cat"/>
+      {{ 'dailyCat.sidebar.todaysCat' | transloco }}
+    </button>
+
+    <button routerLink="favourites" routerLinkActive="sidebar-button-active" class="btn-v1 sidebar-button">
+      <lucide-icon [name]="Heart"/>
+      {{ 'dailyCat.sidebar.favourites' | transloco }}
+    </button>
+
+    <button routerLink="upload-cat" routerLinkActive="sidebar-button-active" class="btn-v1 sidebar-button">
+      <lucide-icon [name]="Upload"/>
+      {{ 'dailyCat.sidebar.uploadCat' | transloco }}
+    </button>
+  </div>
+
+  <div class="border-t border-(--color-border)"></div>
+
+  <div class="flex flex-col gap-1">
+    @if (authService.isAuthenticated()) {
+      <h2 class="sidebar-category-header">{{ 'dailyCat.sidebar.lastFavourites' | transloco }}</h2>
+    } @else {
+      <h2 class="sidebar-category-header">{{ 'dailyCat.sidebar.lastFeatured' | transloco }}</h2>
+    }
+    <div class="flex flex-col gap-3 overflow-auto">
+      @for (url of sidebarCatsUrls(); track $index) {
+        <mws-image-switch [src]="url" alt="{{ 'dailyCat.labels.cat' | transloco }}" imgClass="object-cover! rounded-lg"/>
+      } @empty {
+        <p class="text-sm">{{ 'dailyCat.sidebar.noCats' | transloco }}</p>
+      }
+    </div>
+  </div>
+</aside>
+
+<router-outlet/>

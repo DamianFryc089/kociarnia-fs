@@ -17,13 +17,16 @@
 
   @if (isOpen()) {
     <div class="options-list">
-      <button (click)="toggleTheme()" [title]="optionsService.isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+      <button (click)="toggleTheme()" [title]="(optionsService.isDarkMode() ? 'common.options.switchToLightMode' : 'common.options.switchToDarkMode') | transloco">
           <lucide-icon [img]="optionsService.isDarkMode() ? sunIcon : moonIcon"></lucide-icon>
       </button>
-      <button (click)="togglePaws()" [title]="optionsService.isPawsMode() ? 'Switch to Paws Mode' : 'Switch to No Paws Mode'">
+      <button (click)="togglePaws()" [title]="(optionsService.isPawsMode() ? 'common.options.switchToNoPawsMode' : 'common.options.switchToPawsMode') | transloco">
         <lucide-icon [img]="pawsIcon" [class.to-disable]="optionsService.isPawsMode()"></lucide-icon>
       </button>
-      <button (click)="toggleLanguage()" class="lang-button" title="Change language (not implemented yet)">
+      <button (click)="toggleSound()" [title]="(optionsService.soundLevel() === 0 ? 'common.options.sound50' : (optionsService.soundLevel() === 0.5 ? 'common.options.sound100' : 'common.options.muteSounds')) | transloco">
+        <lucide-icon [img]="soundIcon" [class.to-disable]="optionsService.soundLevel() === 0"></lucide-icon>
+      </button>
+      <button (click)="toggleLanguage()" class="lang-button" [title]="'common.options.changeLanguage' | transloco">
         {{optionsService.language()}}
       </button>
     </div>

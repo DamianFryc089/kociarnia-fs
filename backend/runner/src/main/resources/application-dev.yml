@@ -1,0 +1,21 @@
+spring:
+    jpa:
+        show-sql: true
+    application:
+        name: KociarniaBackend - DEV
+
+springdoc:
+    api-docs:
+        enabled: true
+    swagger-ui:
+        enabled: true
+
+logging:
+    level:
+        org:
+            springdoc: debug
+            springframework:
+                boot:
+                    autoconfigure:
+                        flyway=DEBUG:
+                web: debug

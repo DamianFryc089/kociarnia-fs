@@ -1,3 +1,4 @@
+@use 'tailwindcss';
 @use 'variables' as *;
 
 :root {
@@ -64,24 +65,40 @@ body.light-theme {
 
 html, body {
   height: 100%;
-}
-
-body {
   margin: 0;
   font-family: var(--font-main);
   background-color: var(--color-bg);
   color: var(--color-text-main);
   line-height: 1.6;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 *, *::before, *::after {
-  transition: border-color 0.3s ease, background-color 0.3s ease;
   box-sizing: border-box;
 }
 
-h1, h2, h3, strong {
-  font-family: var(--font-header);
+@layer base {
+  h1 {
+    @apply text-4xl md:text-5xl font-bold mb-4;
+    font-family: var(--font-logo);
+  }
+
+  h2 {
+    @apply text-3xl font-semibold mb-3;
+    font-family: var(--font-header);
+  }
+
+  h3 {
+    @apply text-2xl font-medium mb-2;
+    font-family: var(--font-header);
+  }
+
+  .logo {
+    @apply text-gray-900;
+    font-weight: 800;
+    font-family: var(--font-logo);
+    letter-spacing: -2px;
+    margin: 0;
+  }
 }
 
 lucide-icon {
@@ -95,6 +112,11 @@ lucide-icon {
     stroke-width: 2px;
   }
 }
+
+.lucide-icon-filled svg {
+  fill: var(--icon-fill, currentColor) !important;
+}
+
 
 .cat-shout {
   position: absolute;
@@ -135,7 +157,7 @@ select, input {
 }
 
 .btn-v1 {
-  padding: 0.8rem 1.5rem;
+  padding: 0.7rem 1.5rem;
   border: none;
   font-weight: bold;
   cursor: pointer;
@@ -192,6 +214,11 @@ select, input {
     text-transform: uppercase;
     letter-spacing: 1px;
   }
+
+}
+
+body.light-theme .card-dark {
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .card-white {

@@ -1,0 +1,40 @@
+@if (featuredCat(); as cat) {
+  @if (isError()) {
+    <h2 class="text-center text-xl m-0">{{ 'dailyCat.todays.errorFallback' | transloco }}</h2>
+  }
+  <div class="flex flex-row gap-2 rounded-lg p-4 bg-(--color-bg) max-h-[90vh]">
+    <mws-image-switch src="{{ imageUrl() }}" alt="{{ 'dailyCat.labels.placeholder' | transloco }}" imgClass="size-full rounded-lg"
+                      [useFill]="false"/>
+    <div class="flex flex-col p-2">
+
+      <!-- Like and Report Buttons -->
+      <div class="flex flex-col content-between gap-4 shrink-0 grow items-center justify-center">
+        <!-- Like Button -->
+        <button class="hover:scale-110 transition-transform flex flex-col items-center"
+                [class.toggled]="likeReport()?.isLiked"
+                (click)="toggleFeaturedCatStatus('like')">
+          <lucide-icon [name]="Heart" id="likeCount" class="cursor-pointer text-(--color-primary)"
+                       [class.lucide-icon-filled]="likeReport()?.isLiked"/>
+          <label for="likeCount" class="text-sm font-bold">{{ cat.likeCount }}</label>
+        </button>
+
+        <!-- Report Button -->
+        <button class="hover:scale-110 transition-transform" (click)="toggleFeaturedCatStatus('report')"
+                [class.toggled]="likeReport()?.isReported">
+          <lucide-icon [name]="Flag" class="text-yellow-500 cursor-pointer"
+                       [class.lucide-icon-filled]="likeReport()?.isReported"/>
+        </button>
+
+      </div>
+
+      <!-- View Count -->
+      <div class="hover:scale-110 transition-transform flex flex-col items-center grow-0 shrink-0">
+        <lucide-icon [name]="Eye" id="viewCount"/>
+        <span class="text-sm font-bold">{{ cat.viewCount }}</span>
+      </div>
+    </div>
+  </div>
+} @else {
+  <h2 class="text-center p-4">{{ 'dailyCat.todays.loading' | transloco }}</h2>
+}
+

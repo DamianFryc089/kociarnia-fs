@@ -1,111 +1,166 @@
 # Kociarnia.fun
 
-## Project Overview
-
 Welcome to **Kociarnia**, my personal digital workshop! This repository is a monorepo housing a collection of web-based
 projects, serving as a central hub and navigator for my applications, ranging from simple tools to complex, real-time
 gaming systems.
 
-The crown jewel of this workshop is **ChaosChess** - a platform designed for those who want to experience chess without
-the burden of endless theory, focusing instead on unpredictable variants and multi-team chaos.
-
 The project is hosted and available at [kociarnia.fun](https://kociarnia.fun/).
 
-## Project Structure & Architecture
+## What’s in this repo?
 
-The project is designed with a clear separation between server-side logic and the client interface, utilizing a modular
-approach for better scalability and code organization.
+### Backend (`backend/`)
 
-### Backend (Java 21 / Spring Boot 4)
+The backend is a multi-module Maven project built with **Java 21** and **Spring Boot 4.1.0-M1**.
 
-The backend is built as a multi-module Maven project, allowing for high maintainability and decoupling of features:
+#### Modules
 
-* **`runner`**: The main entry point of the Spring Boot application. It handles the bootstrap process, manages
-  environment-specific properties, and orchestrates the integration of all other modules.
-* **`core`**: The security and infrastructure foundation. It houses **Spring Security** configurations, stateless **JWT**
-  authentication, optional **Google OAuth** login flow, user management, and global error handling strategies.
-* **`chaos-chess`**: The dedicated module for game mechanics and real-time interaction.
-    * **`core` package**: Pure, framework-agnostic Java logic responsible for board geometry, move validation, and
-      complex team turn rotations.
-    * **`server` package**: The Spring-powered layer that manages **WebSockets**, lobby lifecycles, and bi-directional
-      game synchronization.
+- **`runner`** – application entry point and shared backend configuration
+- **`core`** – security, JWT auth, Google OAuth, user/session infrastructure, and shared backend plumbing
+- **`chaos-chess`** – real-time game logic, lobby/game orchestration, WebSocket support, timers, and variant handling
+- **`daily-cat`** – cat image content management and workflow, including upload, approval, likes, reports, and views
 
-### Frontend (Angular 21)
+#### Backend highlights
 
-The client-side application serves as the unified hub for the "Kociarnia" ecosystem:
+- JWT-based access and refresh token handling
+- Optional Google OAuth login
+- PostgreSQL + Flyway migrations
+- Swagger/OpenAPI documentation via Springdoc
+- File storage with **local storage** and **S3-compatible** support
+- Cat image workflow support: upload, approval, likes, reports, views, skip/featured flows
+- ChaosChess support for seeded boards, board variants, team timers, lobby state, undo/resign flows, and online counters
 
-* **`frontend`**: A modern Angular application utilizing **Signals** for reactive state management. It acts as the main
-  project navigator, handles standard and Google-based authentication flows, and houses the responsive multiplayer chess
-  interface. Served via **Nginx**, which also acts as a Reverse Proxy for the backend API.
+### Frontend (`frontend/`)
 
-## Featured Projects
+The frontend is an **Angular 21** application with **SSR**, **Transloco** i18n, and **Tailwind CSS 4**.
 
-### ChaosChess (Current Flagship)
+#### Main routes
 
-* **Variants:** Support for multiple board types and team counts beyond standard 1v1.
-* **Real-time Interaction:** Live lobbies with chat, move synchronization, and game state management (draws,
-  resignations, and "undo" requests).
-* **Team Dynamics:** Unique turn rotations based on team order, allowing for cooperative or chaotic gameplay.
-* **Mobile-First:** Fully responsive design with future PWA support for offline access.
+- `/` – home page
+- `/login` and `/login/callback` – authentication flow
+- `/daily-cat` – Daily Cat hub
+- `/daily-cat/todays-cat` – today’s cat
+- `/daily-cat/favourites` – saved cats for authenticated users
+- `/daily-cat/upload-cat` – cat upload for authenticated users
+- `/chaos-chess` – ChaosChess menu
+- `/chaos-chess/lobby/:id` – lobby view
+- `/chaos-chess/game/:id` – game view
+
+#### Frontend highlights
+
+- Route guards for authenticated and unauthenticated flows
+- Header/title management across the main app shell
+- Responsive UI with lighter animations and Tailwind styling
+- SSR build output served behind Nginx reverse proxy
+- Multi-language support with runtime translations (English and Polish)
+
+### Reverse proxy (`nginx/`)
+
+The Nginx configuration serves as a reverse proxy for the frontend SSR server and the backend, handling:
+
+- proxying the frontend through the Node SSR server
+- proxying API requests to the backend
+- handling local and production routing configuration
+- loading the production SSL configuration when deployed with `docker-compose.prod.yml`
+
+## Featured projects
+
+### ChaosChess
+
+ChaosChess is the main real-time game experience in the monorepo.
+
+- Multiple board variants and seeded board support
+- Team-based game flow, including non-standard player counts
+- Live lobby/game synchronization with WebSockets
+- Timers, online counters, undo requests, resign voting, and game state management
+- Mobile-friendly layout with continuous UI improvements
+
+### Daily Cat
+
+Daily Cat is the cat content module focused on browsing and contributing cat images.
+
+- Daily featured cat content
+- Upload flow for authenticated users
+- Likes, reports, views, and approval workflow
+- Favourite cats list for signed-in users
+- Backend storage support for local and S3-compatible buckets
 
 ## Authentication
 
-The application supports:
+Authentication currently supports:
 
-* standard JWT-based authentication
-* optional Google OAuth login
+- JWT access + refresh tokens
+- Optional Google OAuth login
+- Auth-aware frontend route guards and callback handling
 
-Google login can be disabled by leaving the Google OAuth environment variables unset or using the placeholder values
-from `.env.example`.
+If Google OAuth is not configured, leave the Google-related environment variables empty in `.env` / `.env.prod`.
 
-### Kociarnia Features (Upcoming)
+## Tech stack
 
-* **Daily Cat:** Fresh cat content delivered daily with possibilities for liking, commenting, and saving favorites.
-* **Cat Reactions:** Searchable database of cat reactions filtered by tags and popularity.
-* *(More modules planned for integration...)*
+| Layer    | Technologies                                                                               |
+|:---------|:-------------------------------------------------------------------------------------------|
+| Backend  | Java 21, Spring Boot 4.1.0-M1, Spring Security, JWT, Flyway, PostgreSQL, Springdoc/OpenAPI |
+| Frontend | Angular 21, TypeScript, RxJS, SSR, Transloco, Tailwind CSS 4                               |
+| Realtime | WebSockets                                                                                 |
+| Storage  | Local filesystem, S3-compatible storage                                                    |
+| DevOps   | Docker, Docker Compose, Nginx                                                              |
 
-## Tech Stack
+## API documentation
 
-| Layer         | Technologies                                               |
-|:--------------|:-----------------------------------------------------------|
-| **Backend**   | Java 21, Spring Boot 4.1.0-M1, Spring Security, JWT, Maven |
-| **Frontend**  | Angular 21, TypeScript, RxJS, Nginx                        |
-| **Real-time** | WebSockets                                                 |
-| **Databases** | PostgreSQL, H2 (Testing)                                   |
-| **DevOps**    | Docker, Docker Compose                                     |
+The backend exposes Swagger/OpenAPI endpoints under the API context path.
 
-## Deployment
+- Swagger UI: `http://localhost:8080/api/swagger-ui`
+- OpenAPI JSON: `http://localhost:8080/api/api-docs`
+
+## Local development
 
 ### Prerequisites
 
-- Docker and Docker Compose are required. If not installed,
-  download: [Docker Desktop](https://docs.docker.com/get-started/get-docker/)
+- Docker
+- Docker Compose
 
-### Setup & Launch
+If you need Docker Desktop, install it from [docker.com](https://docs.docker.com/get-started/get-docker/).
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/DamianFryc089/kociarnia-fs
-   ```
-2. **Environment Setup:**
-   ```bash
-   cp .env.example .env
-   ```
-   Configure Google OAuth only if you want Google login enabled:
-   - `GOOGLE_CLIENT_ID`
-   - `GOOGLE_CLIENT_SECRET`
-   - `GOOGLE_REDIRECT_URI`
-3. **Run with Docker:**
-   ```bash
-   docker-compose up --build
-   ```
+### Setup
 
-### Access Points
+1. Copy the example environment file:
 
-| Component       | URL                         | 
-|:----------------|:----------------------------|
-| **Frontend**    | `http://localhost`          |
-| **Backend API** | `http://localhost:8080/api` | 
+```bash
+cp .env.example .env
+```
+
+2. Fill in the required values in `.env`.
+
+Common optional integrations:
+
+- Google OAuth (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`)
+- S3-compatible storage (`AWS_ACCESS_KEY`, `AWS_SECRET_KEY`, `AWS_REGION`, `AWS_ENDPOINT`)
+
+### Run locally
+
+```bash
+docker-compose up --build
+```
+
+### Production-style compose
+
+For the production stack, use the production compose file and `.env.prod`:
+
+```bash
+docker-compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+Notes:
+
+- production uses an external PostgreSQL volume named `kociarnia_postgres_data`
+- the production Nginx config expects certificates mounted at `/etc/ssl/kociarnia-certs`
+
+## Access points
+
+| Component   | URL                         |
+|:------------|:----------------------------|
+| Frontend    | `http://localhost`          |
+| Backend API | `http://localhost:8080/api` |
 
 ---
+
 *Created by Damian Fryc*

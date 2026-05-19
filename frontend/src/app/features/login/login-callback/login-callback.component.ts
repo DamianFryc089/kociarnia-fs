@@ -4,11 +4,12 @@ import {AuthService} from '../../../core/services/auth.service';
 import {ErrorResponse} from '../../../core/models/error.models';
 import {FormResultComponent} from '../../../shared/layout/error-field/form-result.component';
 import {isPlatformBrowser} from '@angular/common';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-login-callback',
   standalone: true,
-  imports: [FormResultComponent, RouterLink],
+  imports: [FormResultComponent, RouterLink, TranslocoPipe],
   templateUrl: './login-callback.component.html',
   styleUrl: './login-callback.component.scss',
 })

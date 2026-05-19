@@ -2,13 +2,15 @@ import {Component, computed, input, output, signal} from '@angular/core';
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {ChatChannel, ChatMessageIn, ChatMessageOut} from '../../../../core/models/chess/chess-chat.models';
 import {ChessPlayerNameComponent} from '../player-name/chess-player-name.component';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-chat',
   imports: [
     ReactiveFormsModule,
     FormsModule,
-    ChessPlayerNameComponent
+    ChessPlayerNameComponent,
+    TranslocoPipe
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',

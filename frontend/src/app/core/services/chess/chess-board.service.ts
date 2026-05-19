@@ -1,8 +1,8 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {map, Observable, shareReplay} from 'rxjs';
-import {AvailableBoard, BoardsDataResponse} from '../../models/chess/chess-lobby.models';
-import {EnvDataService} from '../env-data.service';
+import {ApiConfigService} from '../api-config.service';
+import {AvailableBoard} from '../../models/chess/chess-board.models';
 
 @Injectable({
   providedIn: 'root'
@@ -10,13 +10,13 @@ import {EnvDataService} from '../env-data.service';
 export class ChessBoardService {
   private readonly http = inject(HttpClient);
 
-  private readonly envData = inject(EnvDataService);
-  private readonly API_URL = this.envData.baseUrl + '/lobbies/boards';
+  private readonly apiConf = inject(ApiConfigService);
+  private readonly API_URL = this.apiConf.baseUrl + '/lobbies/boards';
 
-  private boardsCache$?: Observable<BoardsDataResponse>;
+  private boardsCache$?: Observable<AvailableBoard[]>;
 
-  getAvailableBoards(): Observable<BoardsDataResponse> {
-    this.boardsCache$ ??= this.http.get<BoardsDataResponse>(this.API_URL).pipe(
+  getAvailableBoards(): Observable<AvailableBoard[]> {
+    this.boardsCache$ ??= this.http.get<AvailableBoard[]>(this.API_URL).pipe(
       shareReplay(1)
     );
     return this.boardsCache$;
@@ -24,7 +24,7 @@ export class ChessBoardService {
 
   getBoard(id: number): Observable<AvailableBoard | undefined> {
     return this.getAvailableBoards().pipe(
-      map(response => response.boards.find(board => board.boardId === id))
+      map(response => response.find(board => board.boardId === id))
     );
   }
 }

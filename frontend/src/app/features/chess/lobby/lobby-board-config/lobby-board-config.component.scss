@@ -1,17 +1,16 @@
-.board-config-row {
+:host {
+  min-width: 300px;
   display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-start;
-  margin-top: 12px;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1 1 300px;
 }
 
 .board-config-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  flex: 4 1 260px;
+  flex: 4 1;
 
   span {
     font-size: 0.9rem;
@@ -25,5 +24,5 @@
 }
 
 .seed-field {
-  flex: 1 1 260px;
+  flex: 1 1;
 }

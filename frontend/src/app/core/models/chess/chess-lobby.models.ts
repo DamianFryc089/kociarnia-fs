@@ -1,3 +1,36 @@
+export interface WsMessage<T = any> {
+  type: string;
+  payload?: T;
+}
+
+export interface LobbyChangeRequest {
+  isPrivate: boolean;
+  teams: number[][];
+  boardId: number;
+  boardSeed: number;
+  ownerId: number;
+  name: string;
+  isOpen: boolean;
+  teamTimeMillis: number;
+}
+
+export interface LobbyResponse {
+  lobbyId: number;
+  ownerId: number;
+  boardId: number;
+  boardSeed: number;
+  teams: number[][];
+  isPrivate: boolean;
+  playersInLobby: number[];
+  name: string;
+  isOpen: boolean;
+  teamTimeMillis: number;
+}
+
+export interface CreateGameResponse {
+  gameId: number;
+}
+
 export interface LobbyBrief {
   lobbyId: number;
   ownerId: number;
@@ -8,20 +41,4 @@ export interface LobbyBrief {
 export interface CreateLobbyResponse {
   success: boolean;
   lobbyId: number;
-}
-
-export interface AvailableBoard {
-  boardId: number;
-  name: string;
-  description: string;
-  requiredTeams: number;
-  width: number;
-  height: number;
-  supportsSeed: boolean;
-  minSeed: number;
-  maxSeed: number;
-}
-
-export interface BoardsDataResponse {
-  boards: AvailableBoard[];
 }

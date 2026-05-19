@@ -1,8 +1,14 @@
 import {Subject} from 'rxjs';
 import {webSocket, WebSocketSubject} from 'rxjs/webSocket';
-import {WsMessage} from '../models/chess/chess-lobby-ws.models';
+import {WsMessage} from '../models/chess/chess-lobby.models';
+import {isPlatformBrowser} from '@angular/common';
+import {inject, PLATFORM_ID} from '@angular/core';
+import {AuthService} from './auth.service';
 
 export abstract class BaseWsService {
+  platformId = inject(PLATFORM_ID);
+  authService = inject(AuthService);
+
   protected socket?: WebSocketSubject<WsMessage>;
   private reconnectTimer?: ReturnType<typeof setTimeout>;
   private heartbeatTimer?: ReturnType<typeof setTimeout>;
@@ -15,7 +21,9 @@ export abstract class BaseWsService {
 
   public readonly onError$ = new Subject<void>();
 
-  public connect(targetId: string): void {
+  public async connect(targetId: string): Promise<void> {
+    if (!isPlatformBrowser(this.platformId)) return
+    await this.authService.waitUntilReady();
     this.currentTargetId = targetId;
     this.manuallyClosed = false;
     this.clearReconnectTimer();
@@ -46,7 +54,7 @@ export abstract class BaseWsService {
   }
 
   protected shouldReconnect(closeEvent: CloseEvent): boolean {
-    return closeEvent.code !== 1008 && closeEvent.code !== 1003 && closeEvent.code !== 1007;
+    return closeEvent.code !== 1008 && closeEvent.code !== 1007;
   }
 
   private openSocket(targetId: string): void {

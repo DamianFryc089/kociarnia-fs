@@ -1,86 +1,70 @@
 <div class="card-dark menu-card">
-  <h3>Join a Lobby</h3>
+  <h3>{{ 'chess.menu.joinLobbyTitle' | transloco }}</h3>
   <div class="input-group">
-    <input type="text" [disabled]="!auth.isAuthenticated()" [(ngModel)]="lobbyIdInput" placeholder="Enter lobby id (e.g., 12345)">
+    <input type="text" [disabled]="!auth.isAuthenticated()" [(ngModel)]="lobbyIdInput" [placeholder]="'chess.menu.joinLobbyPlaceholder' | transloco">
     <button class="btn-v1" (click)="joinLobby(lobbyIdInput())" [disabled]="!lobbyIdInput()">
-      Join
+      {{ 'chess.menu.join' | transloco }}
     </button>
   </div>
 </div>
 
 <div class="card-dark menu-card">
   <div style="display: flex; justify-content: space-between">
-    <h3>New Game</h3>
-    <h3 class="inline-online">Online: {{ onlinePlayers() }}</h3>
+    <h3>{{ 'chess.menu.newGameTitle' | transloco }}</h3>
+    <h3 class="inline-online">{{ 'common.labels.online' | transloco }}: {{ onlinePlayers() }}</h3>
   </div>
   <button class="btn-v1" [disabled]="!auth.isAuthenticated()" (click)="createLobby()">
-    Create Lobby
+    {{ 'chess.menu.createLobby' | transloco }}
   </button>
   @if (!auth.isAuthenticated()) {
-    <p class="hint">Log in to create games</p>
+    <p class="hint">{{ 'chess.menu.loginHint' | transloco }}</p>
   }
 </div>
 
-
 <div class="card-dark menu-card">
-  <h3>Join a Game</h3>
+  <h3>{{ 'chess.menu.joinGameTitle' | transloco }}</h3>
   <div class="input-group">
-    <input type="text" [(ngModel)]="gameIdInput" placeholder="Enter game id (e.g., 12345)">
+    <input type="text" [(ngModel)]="gameIdInput" [placeholder]="'chess.menu.joinGamePlaceholder' | transloco">
     <button class="btn-v1" (click)="joinGame(gameIdInput())" [disabled]="!gameIdInput()">
-      Join
+      {{ 'chess.menu.join' | transloco }}
     </button>
   </div>
 </div>
 
 <div class="card-dark menu-card">
-  <h3>Freeplay</h3>
+  <h3>{{ 'chess.menu.freeplayTitle' | transloco }}</h3>
   <button class="btn-v1" [routerLink]="['/chaos-chess/freeplay']" [disabled]="true">
-    Play against yourself
+    {{ 'chess.menu.freeplayButton' | transloco }}
   </button>
-  <p class="hint">Currently not available :(</p>
+  <p class="hint">{{ 'chess.menu.freeplayHint' | transloco }}</p>
 </div>
 
 <div class="card-dark menu-card list-wide ">
-  <h3>Open Lobbies</h3>
+  <h3>{{ 'chess.menu.openLobbiesTitle' | transloco }}</h3>
   <div class="lobby-list">
     @for (lobby of openLobbies(); track lobby.lobbyId) {
       <div class="lobby-item">
         <div class="lobby-info">
           <span class="id">#{{ lobby.lobbyId }}</span>
-          <span class="owner">owner: <mws-chess-player-name [id]="lobby.ownerId"/></span>
-          <span class="size">{{ lobby.size }} player(s)</span>
+          <span class="owner">{{ 'chess.menu.ownerLabel' | transloco }} <mws-chess-player-name [id]="lobby.ownerId"/></span>
+          <span class="size">{{ lobby.size }} {{ 'chess.menu.playersCount' | transloco }}</span>
         </div>
         <button class="btn-v1" (click)="joinLobby(lobby.lobbyId)" [disabled]="!auth.isAuthenticated()">
-          Join
+          {{ 'chess.menu.join' | transloco }}
         </button>
       </div>
     } @empty {
-      <p class="empty-msg">Looking for a match? Create the first lobby and wait for opponents!</p>
+      <p class="empty-msg">{{ 'chess.menu.emptyLobbies' | transloco }}</p>
     }
   </div>
 </div>
 
 
 <div class="card-dark menu-card list-wide about-chaos-chess">
-  <h3>About ChaosChess</h3>
-  <p>
-    Welcome to ChaosChess. Want unpredictable chess without a million openings and endless theory?
-    That’s exactly why I started building it.
-  </p>
-  <p>
-    Right now you can create multiple board variants with different team counts, including classic chess,
-    Los Alamos, Chess960, and Double Chess. Some variants also support fixed or random seeds for their
-    starting positions.
-  </p>
-  <p>
-    You can create lobbies, play solo, with friends, or with other players, just keep the lobby public if you want
-    people to join. Lobbies and games include chat, so be respectful.
-  </p>
-  <p>
-    Mobile is supported, and everything should render properly. In the future I plan to ship a PWA so you can play
-    offline without opening a browser. Match history and freeplay are on the roadmap, plus REAL CHAOS!
-  </p>
-  <p>
-    Check back from time to time, and try it with your friends. Got ideas? Email me.
-  </p>
+  <h3>{{ 'chess.menu.aboutTitle' | transloco }}</h3>
+  <p>{{ 'chess.menu.aboutP1' | transloco }}</p>
+  <p>{{ 'chess.menu.aboutP2' | transloco }}</p>
+  <p>{{ 'chess.menu.aboutP3' | transloco }}</p>
+  <p>{{ 'chess.menu.aboutP4' | transloco }}</p>
+  <p>{{ 'chess.menu.aboutP5' | transloco }}</p>
 </div>

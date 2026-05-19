@@ -1,88 +1,86 @@
-<div class="hero-top-bar">
-  <div class="dev-signature">
-    <span class="label">Developer:</span>
-    <strong>Damian Fryc</strong>
+<div class="hero-top-bar flex items-center justify-between mb-4 md:mb-16  text-sm">
+  <div class="py-1 px-3 border-l-2 border-(--color-primary) uppercase tracking-wide">
+    <span class="text-(--color-text-muted) mr-1">{{ 'common.labels.developer' | transloco }}:</span>
+    <span class="font-bold">Damian Fryc</span>
   </div>
 
-  <div class="auth-section">
+  <div class="flex flex-row flex-wrap items-center gap-4">
     @if (isAuthenticated()) {
-      <span class="user-info">Logged in: <span class="username">{{ username() }}</span></span>
+      <span class="py-1 px-3 m-auto">{{ 'profile.loggedInUser.before' | transloco }}<!--
+     --><span
+        class="text-(--color-primary) font-bold">{{ username() }}</span>{{ 'profile.loggedInUser.after' | transloco }}
+      </span>
       <button class="auth-btn" (click)="logout()">
-        <span>Logout</span>
+        <span>{{ 'common.actions.logout' | transloco }}</span>
         <lucide-icon [img]="LogOutIcon"></lucide-icon>
       </button>
     } @else {
-      <span class="login-tip">Login to access personalized features:</span>
       <button class="auth-btn" routerLink="/login">
-        <span>Login</span>
+        <span>{{ 'common.actions.login' | transloco }}</span>
         <lucide-icon [img]="LogInIcon"></lucide-icon>
       </button>
     }
   </div>
 </div>
 
-<section class="hero">
-  <h1>Kociarnia<span class="accent">.fun</span></h1>
-  <p class="description">
-    Welcome to my digital workshop! You’re looking at a collection of chaotic ideas with plenty of cats along the way.
-    Everything is <a href="https://github.com/DamianFryc089/kociarnia-fs" target="_blank" class="gh-link">open-source on GitHub</a>,
-    so feel free to explore, enjoy testing things, and let me know what you think!
+<section class="mb-12">
+  <h1 class="text-5xl md:text-7xl">Kociarnia<span class="text-(--color-primary)">.fun</span></h1>
+  <p class="text-(--color-text-muted) text-lg max-w-2xl leading-relaxed">
+    {{ 'home.hero.descriptionBeforeLink' | transloco }}<!--
+ --><a href="https://github.com/DamianFryc089/kociarnia-fs" target="_blank" class="gh-link"><!--
+ -->{{ 'home.hero.linkText' | transloco }}<!--
+ --></a><!--
+ -->{{ 'home.hero.descriptionAfterLink' | transloco }}
   </p>
 </section>
 
-<div class="module-grid">
-
+<div class="flex flex-row gap-12 flex-wrap">
   <app-feature-card
     [mwsShout]="chessWords" [chance]=spawnChance
-    [icon]="SwordsIcon" [iconName]="'Swords'"
-    title="Chaos Chess"
+    [icon]="SwordsIcon" [parallaxIcon]="'Swords'"
+    [title]="'home.cards.chaosChess.title' | transloco"
     link="/chaos-chess"
-    footerText="Test Your Luck">
-    Chess, but purely unpredictable. Custom lobbies, non-standard boards, and multi-team chaos.
+    [footerText]="'home.cards.chaosChess.footer' | transloco">
+    {{ 'home.cards.chaosChess.description' | transloco }}
   </app-feature-card>
 
   <app-feature-card
     [mwsShout]="dailyCatWords" [chance]=spawnChance
-    [icon]="PawPrintIcon" [iconName]="'PawPrint'"
-    title="Daily Cat"
+    [icon]="PawPrintIcon" [parallaxIcon]="'PawPrints'"
+    [title]="'home.cards.dailyCat.title' | transloco"
     link="/daily-cat"
-    footerText="Meet Your Cat">
-    Lower your cortisol with a dose of pure cuteness.
-    A fresh, newly baked cat delivered to your screen every single day.
+    [footerText]="'home.cards.dailyCat.footer' | transloco">
+    {{ 'home.cards.dailyCat.description' | transloco }}
   </app-feature-card>
 
   <app-feature-card
     [mwsShout]="catReactionsWords" [chance]=spawnChance
-    [icon]="CatIcon" [iconName]="'Cat'"
-    title="Cat Reactions"
+    [icon]="CatIcon" [parallaxIcon]="'Cats'"
+    [title]="'home.cards.catReactions.title' | transloco"
     link="/cat-reactions"
-    footerText="Explore Reactions">
-    Searchable database of the best cat reactions.
-    Filter by tags and save your top picks.
+    [footerText]="'home.cards.catReactions.footer' | transloco">
+    {{ 'home.cards.catReactions.description' | transloco }}
   </app-feature-card>
-
 </div>
 
-<footer class="author-footer">
-  <div class="footer-content">
-    <div class="footer-bio">
-      <h4>About the Author</h4>
-      <p>I’m a Computer Science student with a weak spot for logic games and complex puzzles, which makes programming
-        the perfect playground.
-        I’m currently learning Java and Angular to power my ideas and build tools to automate the boring stuff.</p>
+<footer class="mt-16 py-8 border-t border-(--color-border)">
+  <div class="flex flex-row gap-12 flex-wrap">
+    <div class="footer-side">
+      <p class="side-header">{{ 'home.author.title' | transloco }}</p>
+      <p class="text-(--color-text-muted)">{{ 'home.author.bio' | transloco }}</p>
     </div>
-    <div class="footer-contact">
-      <h4>Find me on</h4>
-      <div class="contact-links">
-        <a href="https://github.com/DamianFryc089" target="_blank" class="contact-item">
-          <lucide-icon [img]="githubIcon" [size]="24" class="contact-icon"></lucide-icon>
-          <span>GitHub</span>
-        </a>
+    <div class="footer-side">
+      <p class="side-header">{{ 'common.labels.findMeOn' | transloco }}</p>
+      <div class="flex flex-row gap-6">
+        <mws-contact-item
+          [icon]="githubIcon" translationKey="home.contact.github"
+          link="https://github.com/DamianFryc089"
+        ></mws-contact-item>
 
-        <a href="mailto:damianfryc@interia.pl" class="contact-item">
-          <lucide-icon [img]="mailIcon" [size]="24" class="contact-icon"></lucide-icon>
-          <span>Contact Me</span>
-        </a>
+        <mws-contact-item
+          [icon]="mailIcon" translationKey="home.contact.contactMe"
+          link="mailto:damianfryc@interia.pl"
+        ></mws-contact-item>
       </div>
     </div>
   </div>

@@ -24,22 +24,25 @@
       margin-bottom: 10px;
       height: 44px;
       align-items: center;
+
+      .btn-v1{
+
+        font-size: 1rem;
+        transition: all var(--transition-slow);
+        color: white;
+
+        &.deactivated {
+          background: none;
+          font-size: 1.5rem;
+          border-bottom: solid 3px var(--color-primary);
+          border-radius: 0;
+          padding: 2px;
+          cursor: default;
+          color: var(--color-text-main);
+        }
+      }
     }
 
-    .login-button{
-      font-size: 1rem;
-      transition: all var(--transition-slow);
-      color: white;
-    }
-    .deactivated {
-      background: none;
-      font-size: 1.5rem;
-      border-bottom: solid 3px var(--color-primary);
-      border-radius: 0;
-      padding: 2px;
-      cursor: default;
-      color: var(--color-text-main);
-    }
 
     h2 {
       margin-bottom: 2rem;

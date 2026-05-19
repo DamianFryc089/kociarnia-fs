@@ -1,11 +1,12 @@
 import {Component, effect, input, output, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
-import {AvailableBoard} from '../../../../core/models/chess/chess-lobby.models';
+import {TranslocoPipe} from '@jsverse/transloco';
+import {AvailableBoard} from '../../../../core/models/chess/chess-board.models';
 
 @Component({
   selector: 'mws-lobby-board-config',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslocoPipe],
   templateUrl: './lobby-board-config.component.html',
   styleUrl: './lobby-board-config.component.scss'
 })

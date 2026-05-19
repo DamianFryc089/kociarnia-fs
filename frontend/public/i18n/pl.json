@@ -1,0 +1,247 @@
+{
+  "common": {
+    "actions": {
+      "backToLogin": "Powrót do logowania",
+      "cancel": "Anuluj",
+      "goBackHome": "Wróć do strony głównej",
+      "login": "Zaloguj się",
+      "logout": "Wyloguj",
+      "register": "Zarejestruj się",
+      "send": "Wyślij"
+    },
+    "labels": {
+      "developer": "Twórca",
+      "findMeOn": "Znajdź mnie na",
+      "games": "Gry",
+      "hello": "Cześć,",
+      "language": "Język",
+      "loggedIn": "Zalogowany:",
+      "losses": "Przegrane",
+      "online": "Online",
+      "wins": "Wygrane",
+      "draws": "Remisy"
+    },
+    "options": {
+      "changeLanguage": "Zmień język",
+      "muteSounds": "Wycisz dźwięki",
+      "sound50": "Ustaw dźwięk na 50%",
+      "sound100": "Ustaw dźwięk na 100%",
+      "switchToDarkMode": "Przełącz na ciemny motyw",
+      "switchToLightMode": "Przełącz na jasny motyw",
+      "switchToNoPawsMode": "Wyłącz Łapki",
+      "switchToPawsMode": "Włącz Łapki"
+    },
+    "messages": {
+      "underConstruction": "Ups! Ta sekcja jest w budowie. Zaglądaj regularnie, żeby nie przegapić nowych treści."
+    }
+  },
+  "home": {
+    "hero": {
+      "descriptionBeforeLink": "Witaj w moim cyfrowym warsztacie! Patrzysz na zbiór chaotycznych pomysłów z dużą ilością kotów po drodze. Wszystko jest ",
+      "linkText": "open-source na GitHubie",
+      "descriptionAfterLink": ", więc swobodnie eksploruj, testuj i daj mi znać, co o tym myślisz!"
+    },
+    "cards": {
+      "chaosChess": {
+        "title": "Chaos Chess",
+        "footer": "Sprawdź Swoje Szczęście",
+        "description": "Szachy, ale całkowicie nieprzewidywalne. Własne lobby, niestandardowe plansze i wielodrużynowy chaos."
+      },
+      "dailyCat": {
+        "title": "Kot Dnia",
+        "footer": "Poznaj Swojego Kota",
+        "description": "Obniż kortyzol dawką czystej słodyczy. Świeży, nowo upieczony kot dostarczany na twój ekran każdego dnia."
+      },
+      "catReactions": {
+        "title": "Kocie Reakcje",
+        "footer": "Przeglądaj Reakcje",
+        "description": "Przeszukiwalna baza najlepszych kocich reakcji. Filtruj po tagach i zapisuj ulubione."
+      }
+    },
+    "author": {
+      "title": "O autorze",
+      "bio": "Mam słabość do gier logicznych i skomplikowanych łamigłówek, co czyni programowanie idealnym placem zabaw. Lubię tworzyć w Javie i Angularze, automatyzować powtarzalne zadania, a czasem po prostu tworzyć losowe rzeczy bez większego powodu. :3"
+    },
+    "contact": {
+      "github": "GitHub",
+      "contactMe": "Napisz do mnie"
+    }
+  },
+  "login": {
+    "tabs": {
+      "login": "Logowanie",
+      "register": "Rejestracja"
+    },
+    "fields": {
+      "username": "Nazwa użytkownika",
+      "email": "E-mail",
+      "password": "Hasło",
+      "confirmPassword": "Potwierdź hasło"
+    },
+    "status": {
+      "loggingIn": "Logowanie...",
+      "registering": "Rejestrowanie...",
+      "or": "LUB",
+      "registered": "Konto zostało utworzone!"
+    },
+    "google": {
+      "signIn": "Zaloguj się przez Google",
+      "signUp": "Zarejestruj się przez Google",
+      "finishing": "Kończenie logowania przez Google...",
+      "failed": "Logowanie przez Google nie powiodło się"
+    },
+    "validation": {
+      "usernameRequired": "Nazwa użytkownika jest wymagana.",
+      "usernameMin": "Nazwa użytkownika musi mieć co najmniej {{min}} znaków.",
+      "usernameMax": "Nazwa użytkownika nie może mieć więcej niż {{max}} znaków.",
+      "emailRequired": "E-mail jest wymagany.",
+      "emailInvalid": "Wpisz poprawny adres e-mail.",
+      "passwordRequired": "Hasło jest wymagane.",
+      "passwordMin": "Hasło musi mieć co najmniej {{min}} znaków.",
+      "passwordMax": "Hasło nie może mieć więcej niż {{max}} znaków.",
+      "passwordMismatch": "Hasła nie są takie same."
+    }
+  },
+  "error": {
+    "notFound": {
+      "message": "Ups! Nie znaleziono strony. Strona mogła zostać usunięta albo nigdy nie istniała."
+    }
+  },
+  "layout": {
+    "header": {
+      "helloUser": {
+        "before": "Cześć, ",
+        "after": "\u200B"
+      }
+    },
+    "footer": {
+      "createdBy": "Damian Fryc — stworzone z miłością do kotów"
+    }
+  },
+  "profile": {
+    "loggedInUser": {
+      "before": "Zalogowany: ",
+      "after": "\u200B"
+    }
+  },
+  "chess": {
+    "menu": {
+      "join": "Dołącz",
+      "createLobby": "Stwórz lobby",
+      "joinLobbyTitle": "Dołącz do lobby",
+      "joinLobbyPlaceholder": "Wpisz id lobby (np. 12345)",
+      "newGameTitle": "Nowa gra",
+      "loginHint": "Zaloguj się, aby tworzyć gry",
+      "joinGameTitle": "Dołącz do gry",
+      "joinGamePlaceholder": "Wpisz id gry (np. 12345)",
+      "freeplayTitle": "Gra swobodna",
+      "freeplayButton": "Zagraj sam ze sobą",
+      "freeplayHint": "Obecnie niedostępne :(",
+      "openLobbiesTitle": "Otwarte lobby",
+      "ownerLabel": "właściciel:",
+      "playersCount": "graczy",
+      "emptyLobbies": "Szukasz gry? Stwórz pierwsze lobby i poczekaj na przeciwników!",
+      "aboutTitle": "O ChaosChess",
+      "aboutP1": "Witaj w ChaosChess. Chcesz nieprzewidywalnych szachów bez miliona debiutów i niekończącej się teorii? Właśnie dlatego zacząłem to tworzyć.",
+      "aboutP2": "Obecnie można tworzyć wiele wariantów plansz z różną liczbą drużyn, w tym klasyczne szachy, Los Alamos, Chess960 i Double Chess. Niektóre warianty wspierają też stałe lub losowe ziarna początkowych pozycji.",
+      "aboutP3": "Możesz tworzyć lobby, grać solo, ze znajomymi albo z innymi graczami. Zostaw lobby publiczne, jeśli chcesz, żeby inni dołączyli. Lobby i gry mają czat, więc zachowaj szacunek.",
+      "aboutP4": "Gra działa też na urządzeniach mobilnych i wszystko powinno renderować się poprawnie. W przyszłości planuję wydać PWA, żebyś mógł grać offline bez otwierania przeglądarki. Historia meczów i freeplay są w planach, plus PRAWDZIWY CHAOS!",
+      "aboutP5": "Zaglądaj od czasu do czasu i wypróbuj to ze znajomymi. Masz pomysły? Napisz do mnie."
+    },
+    "lobby": {
+      "startGame": "Rozpocznij grę",
+      "startGameSolo": "Rozpocznij solo",
+      "private": "Prywatne",
+      "public": "Publiczne",
+      "gameOptions": "Opcje gry",
+      "everyoneCanEdit": "Każdy może edytować",
+      "onlyHostCanEdit": "Tylko host może edytować",
+      "teams": "Drużyny",
+      "teamsCount": "Drużyny: {{count}}",
+      "size": "Rozmiar",
+      "sizeValue": "Rozmiar: {{width}}x{{height}}",
+      "team": "Drużyna",
+      "teamWithNumber": "Drużyna {{number}}",
+      "noPlayersYet": "Brak graczy",
+      "inLobby": "W lobby",
+      "inLobbyCount": "W lobby ({{count}})",
+      "host": "HOST",
+      "connecting": "Łączenie...",
+      "startingTime": "Startowy czas drużyny (s):"
+    },
+    "boardConfig": {
+      "variant": "Wariant",
+      "seed": "Ziarno",
+      "seedPlaceholder": "Wpisz 1–{{max}} lub 0, aby wygenerować losowo"
+    },
+    "chat": {
+      "title": "Czat",
+      "placeholder": "Wpisz wiadomość...",
+      "channel": {
+        "GLOBAL": "Wszyscy",
+        "TEAM": "Drużyna",
+        "ENEMY": "Przeciwnicy"
+      }
+    },
+    "game": {
+      "playerOrder": "KOLEJNOŚĆ GRACZY",
+      "turnWithNumber": "Tura: {{turn}}",
+
+      "teamsTitle": "Drużyny",
+      "teamsStatus": {
+        "PLAYING": "W grze",
+        "WON": "Wygrała",
+        "LOST": "Przegrała",
+        "DREW": "Zremisowała"
+      },
+
+      "offersTitle": "Oferty:",
+      "accept": "Akceptuj",
+      "decline": "Odrzuć",
+      "draw": "Remis",
+      "undo": "Cofnij",
+      "resign": "Poddaj się",
+      "rotate": "Obróć",
+
+      "player": "Gracz",
+      "proposesTitle": "proponuje",
+      "proposes":{
+        "DRAW": "remis",
+        "UNDO": "cofnięcie",
+        "RESIGN": "poddanie się"
+      },
+      "forTeam": "dla drużyny",
+
+      "endStatus": {
+        "WON_SINGLE": "GRACZ WYGRAŁ!",
+        "WON_PLURAL": "GRACZE WYGRALI!",
+        "DREW_PLURAL": "GRACZE ZREMISOWALI!",
+        "DREW_SINGLE": "GRACZ ZREMISOWAŁ!"
+      }
+    }
+  }
+  ,
+  "dailyCat": {
+    "labels": {
+      "cat": "Kot",
+      "placeholder": "Przykładowy kot"
+    },
+    "upload": {
+      "selectImage": "Wybierz obraz",
+      "submit": "Wyślij"
+    },
+    "sidebar": {
+      "menu": "Menu",
+      "todaysCat": "Kot dnia",
+      "favourites": "Ulubione",
+      "uploadCat": "Prześlij kota",
+      "lastFavourites": "Ostatnie ulubione",
+      "lastFeatured": "Ostatnio wyróżnione",
+      "noCats": "Brak kotów do wyświetlenia"
+    },
+    "todays": {
+      "errorFallback": "Brak wyróżnionego kota, trzymaj Bryśka!",
+      "loading": "Ładowanie..."
+    }
+  }
+}

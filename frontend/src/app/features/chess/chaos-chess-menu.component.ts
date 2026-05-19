@@ -9,13 +9,15 @@ import {catchError, EMPTY, interval, startWith, switchMap, take} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ChessGameService} from '../../core/services/chess/chess-game.service';
 import {ChessPlayerService} from '../../core/services/chess/chess-player.service';
+import {TranslocoPipe} from '@jsverse/transloco';
 
 @Component({
   selector: 'mws-chaos-chess',
   imports: [
     FormsModule,
     RouterLink,
-    ChessPlayerNameComponent
+    ChessPlayerNameComponent,
+    TranslocoPipe
   ],
   templateUrl: './chaos-chess-menu.component.html',
   standalone: true,

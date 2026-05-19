@@ -12,8 +12,9 @@ import {
   PLATFORM_ID,
   signal
 } from '@angular/core';
-import {ActionRequest, StateChange} from '../../../../core/models/chess/chess-game-ws.models';
+import {ActionRequest, StateChange} from '../../../../core/models/chess/chess-game.models';
 import {isPlatformBrowser, NgOptimizedImage} from '@angular/common';
+import {ChessSoundService} from '../../../../core/services/chess/chess-sound.service';
 
 @Component({
   selector: 'mws-chess-board',
@@ -26,11 +27,13 @@ import {isPlatformBrowser, NgOptimizedImage} from '@angular/common';
 export class ChessBoardComponent implements OnDestroy {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly chessSoundService = inject(ChessSoundService);
   boardInput = model.required<string[][]>();
   boardRotation = input(0);
   actionRequest = output<ActionRequest>();
   displayBoard = signal<string[][]>([]);
   selectedSquare = signal<number[] | null>(null);
+  lastMove = signal<{ from: number[]; to: number[] } | null>(null);
   private actionQueue: Promise<void> = Promise.resolve();
   private readonly brokenImages = new Set<string>();
 
@@ -58,6 +61,7 @@ export class ChessBoardComponent implements OnDestroy {
     effect(() => {
       const newBoard = this.boardInput();
       this.promotionInfo.set(null);
+      this.lastMove.set(null);
       this.displayBoard.set(newBoard);
     });
   }
@@ -71,23 +75,35 @@ export class ChessBoardComponent implements OnDestroy {
   }
 
   async update(changes: StateChange[], wasYourTurn: boolean) {
-
     this.promotionInfo.set(null);
+    const firstMove = changes.find(change => change.type === 'MOVE');
+    if (firstMove) {
+      this.lastMove.set({
+        from: [...firstMove.positionFrom],
+        to: [...firstMove.positionTo]
+      });
+    }
+
     for (let i = 0; i < changes.length; i++) {
       if (this.isDestroyed) return;
 
       if (changes[i].type === 'MOVE') {
+        if (changes[i + 1]?.type !== 'REMOVE') {
+          this.chessSoundService.playMove();
+        }
         await this.moveAnimation(changes[i]);
         if (changes[i + 1]?.type != "REMOVE")
           this.applyChangeToBoard(changes[i]);
 
       } else if (changes[i].type === 'REMOVE') {
+        this.chessSoundService.playCapture();
         await this.removeAnimation(changes[i]);
         this.applyChangeToBoard(changes[i]);
         if (changes[i - 1]?.type == "MOVE")
           this.applyChangeToBoard(changes[i - 1]);
 
       } else if (changes[i].type === 'PROMOTION') {
+        this.chessSoundService.playPromotion();
         await this.promoteAnimation(changes[i]);
         this.applyChangeToBoard(changes[i]);
 
@@ -179,6 +195,14 @@ export class ChessBoardComponent implements OnDestroy {
   handleImageError(type: string) {
     const path = `/images/chess-pieces/chess_${type.toLowerCase()}.png`;
     this.brokenImages.add(path);
+  }
+
+  isLastMoveSquare(x: number, y: number) {
+    const lastMove = this.lastMove();
+    if (!lastMove) return false;
+
+    return (lastMove.from[0] === x && lastMove.from[1] === y)
+      || (lastMove.to[0] === x && lastMove.to[1] === y);
   }
 
 
@@ -279,7 +303,7 @@ export class ChessBoardComponent implements OnDestroy {
     const anim = pieceEl.animate([
       {transform: 'translate(0, 0)', zIndex: 100},
       {transform: `translate(0, -25px)`, zIndex: 100},
-      {transform: `translate(0, 0x)`, zIndex: 100}
+      {transform: `translate(0, 0)`, zIndex: 100}
     ], {
       duration: this.animationDuration,
       easing: 'ease-in-out',

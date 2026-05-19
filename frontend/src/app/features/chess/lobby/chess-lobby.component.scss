@@ -79,14 +79,46 @@
   justify-content: space-between;
 }
 
+.game-custom-settings {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.starting-time-setting{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+}
+
+.starting-time-input{
+  width: 100px;
+}
+
 .openness-button {
   padding: 5px;
   font-size: 0.8rem;
   font-style: italic;
 }
 
+.board-config-row {
+  display: flex;
+  flex: 1 1;
+  min-width: 300px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
 .board-info {
-  margin-top: 15px;
+  flex: 10 1 300px;
+  flex-direction: column;
+  display: flex;
+  align-self: center;
+  border-left: solid var(--color-border) 1px;
+  padding: 15px;
 
   .stats {
     display: flex;

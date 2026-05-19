@@ -4,10 +4,16 @@ export interface AuthRequest {
 }
 
 export interface AuthResponse {
-  token: string;
+  accessToken: string;
   id: number;
   username: string;
   role: "ROLE_USER" | "ROLE_ADMIN";
+}
+
+export interface User {
+  id: number;
+  username: string;
+  role: string;
 }
 
 export interface MeResponse {

@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {CreateLobbyResponse, LobbyBrief} from '../../models/chess/chess-lobby.models';
-import {EnvDataService} from '../env-data.service';
+import {ApiConfigService} from '../api-config.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,8 +10,8 @@ import {EnvDataService} from '../env-data.service';
 export class ChessLobbyService {
   private readonly http = inject(HttpClient);
 
-  private readonly envData = inject(EnvDataService);
-  private readonly API_URL = this.envData.baseUrl;
+  private readonly apiConf = inject(ApiConfigService);
+  private readonly API_URL = this.apiConf.baseUrl;
 
   getLobbies(): Observable<LobbyBrief[]> {
     return this.http.get<LobbyBrief[]>(`${this.API_URL}/lobbies`);

@@ -1,20 +1,20 @@
-<h3>Chat</h3>
+<h3>{{ 'chess.chat.title' | transloco }}</h3>
 <div class="chat-messages">
   @for (msg of messages(); track $index) {
     <div class="msg-bubble" [attr.mess-type]="msg.type">
       <span class="sender"><mws-chess-player-name [id]="msg.from"/>:</span>
-      <span class="text">{{ msg.message }}</span>
+      <span class="content">{{ msg.message }}</span>
     </div>
   }
 </div>
 <div class="chat-input">
   <input name="chatMessage" type="text" [(ngModel)]="chatInput"
-         (keyup.enter)="onSend()" placeholder="Type something..." maxlength="200">
+         (keyup.enter)="onSend()" [placeholder]="'chess.chat.placeholder' | transloco" maxlength="200">
 
   <div class="button-block">
     @if (availableChannels().length > 1) {
-      <button class="btn-v1 channel-button" [disabled]="disabled()" (click)="setNextChannel()">{{ selectedChannel() }}</button>
+      <button class="btn-v1 channel-button" [disabled]="disabled()" (click)="setNextChannel()">{{ "chess.chat.channel." +  selectedChannel() | transloco }}</button>
     }
-    <button class="btn-v1 send-button" [disabled]="disabled()" (click)="onSend()">Send</button>
+    <button class="btn-v1 send-button" [disabled]="disabled()" (click)="onSend()">{{ 'common.actions.send' | transloco }}</button>
   </div>
 </div>

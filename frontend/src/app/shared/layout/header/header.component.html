@@ -1,29 +1,30 @@
-<header class="main-header">
-
-  <button class="btn-v1 btn-back" (click)="routeBack()">
-    <lucide-icon [img]="backArrow" class="arrow-icon"></lucide-icon>
-  </button>
-
-  <div class="logo" routerLink="/">
-    {{ headerService.title() }}<span class="accent">.fun</span>
+<header class="flex justify-between items-center gap-4 px-6 border-b-2 border-(--color-secondary) bg-(--color-secondary-whiter)">
+  <div class="logo text-nowrap cursor-pointer text-4xl">
+    <lucide-icon [img]="Cat" class="py-1 pr-1 text-gray-900 lucide-icon-filled hover:opacity-80"
+                 [style.--icon-fill]='randomColor()' routerLink="/"/>
+    <span routerLink="{{ projectUrl() }}" class="hover:opacity-80"><!--
+    -->{{ titleLeft() }}<span class="text-(--color-primary)">.{{ titleRight() }}</span>
+    </span>
   </div>
 
-  <div class="user-section">
+  <div class="user-section flex items-center gap-2 min-w-0">
     @if (authService.authReady()) {
       @if (authService.isAuthenticated()) {
-        <span class="auth-text">
-        <span class="welcome-text">Hello, </span>
-        <span class="user-name"
-              [class.admin-highlight]="authService.isAdmin()">{{ authService.currentUser()?.username }}</span>
-      </span>
+        <span class="overflow-hidden min-w-0 text-gray-900"><!--
+          --><span class="not-md:hidden">{{ 'layout.header.helloUser.before' | transloco }}</span><!--
+          --><span class="bolder text-2xl text-(--color-primary) overflow-hidden text-ellipsis whitespace-nowrap"><!--
+          -->{{ authService.currentUser()?.username }}<!--
+          --></span><!--
+          --><span class="not-md:hidden">{{ 'layout.header.helloUser.after' | transloco }}</span>
+        </span>
         <button class="btn-v1" (click)="authService.logout()">
           <span class="swap-icon"><lucide-icon [img]="LogOutIcon"></lucide-icon></span>
-          <span class="swap-text">Logout</span>
+          <span class="swap-text">{{ 'common.actions.logout' | transloco }}</span>
         </button>
       } @else {
         <button class="btn-v1" routerLink="/login" [queryParams]="{ returnUrl: currentUrl }">
           <span class="swap-icon"><lucide-icon [img]="LogInIcon"></lucide-icon></span>
-          <span class="swap-text">Login</span>
+          <span class="swap-text">{{ 'common.actions.login' | transloco }}</span>
         </button>
       }
     }

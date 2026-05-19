@@ -5,12 +5,12 @@
             (click)="changeMode('LOGIN')">
       @if (loginMode() != 'LOGIN') {
         &LongLeftArrow;
-      } Login
+      } {{ 'login.tabs.login' | transloco }}
     </button>
-    <button type="button" class="login-button btn-v1"
+    <button type="button" class="register-button btn-v1"
             [class.deactivated]="loginMode() == 'REGISTER'"
             (click)="changeMode('REGISTER')">
-      Register @if (loginMode() != 'REGISTER') {
+      {{ 'login.tabs.register' | transloco }} @if (loginMode() != 'REGISTER') {
       &LongRightArrow;
     }
     </button>
@@ -18,18 +18,16 @@
 
 
   <div class="form-field visible">
-    <label for="username">Username</label>
+    <label for="username">{{ 'login.fields.username' | transloco }}</label>
     <input id="username" type="text" formControlName="username"
            [class.error]="usernameCtrl.errors && usernameCtrl.dirty ">
     @if (usernameCtrl.dirty) {
       @if (usernameCtrl.hasError('required')) {
-        <small class="error-text">Username is required.</small>
+        <small class="error-text">{{ 'login.validation.usernameRequired' | transloco }}</small>
       } @else if (usernameCtrl.hasError('minlength')) {
-        <small class="error-text">Username must be at least {{ authService.usernameLengths[0] }} characters
-          long.</small>
+        <small class="error-text">{{ 'login.validation.usernameMin' | transloco: { min: authService.usernameLengths[0] } }}</small>
       } @else if (usernameCtrl.hasError('maxlength')) {
-        <small class="error-text">Username cannot be more than {{ authService.usernameLengths[1] }} characters
-          long.</small>
+        <small class="error-text">{{ 'login.validation.usernameMax' | transloco: { max: authService.usernameLengths[1] } }}</small>
       }
     }
   </div>
@@ -39,32 +37,30 @@
        [class.visible]="regControlsVisible()"
        [class.hiding]="regControlsHiding()">
 
-    <label for="email">Email</label>
+    <label for="email">{{ 'login.fields.email' | transloco }}</label>
     <input id="email" type="text" formControlName="email"
            [class.error]="emailCtrl.errors && emailCtrl.dirty">
     @if (emailCtrl.dirty) {
       @if (emailCtrl.hasError('required')) {
-        <small class="error-text">Password is required.</small>
+        <small class="error-text">{{ 'login.validation.emailRequired' | transloco }}</small>
       } @else if (emailCtrl.hasError('email')) {
-        <small class="error-text">Please enter a valid email address.</small>
+        <small class="error-text">{{ 'login.validation.emailInvalid' | transloco }}</small>
       }
     }
   </div>
 
 
   <div class="form-field visible" formGroupName="passwordForm">
-    <label for="password">Password</label>
+    <label for="password">{{ 'login.fields.password' | transloco }}</label>
     <input id="password" type="password" formControlName="password"
            [class.error]="passwordCtrl.errors && passwordCtrl.dirty">
     @if (passwordCtrl.dirty) {
       @if (passwordCtrl.hasError('required')) {
-        <small class="error-text">Password is required.</small>
+        <small class="error-text">{{ 'login.validation.passwordRequired' | transloco }}</small>
       } @else if (passwordCtrl.hasError('minlength')) {
-        <small class="error-text">Password must be at least {{ authService.passwordLengths[0] }} characters
-          long.</small>
+        <small class="error-text">{{ 'login.validation.passwordMin' | transloco: { min: authService.passwordLengths[0] } }}</small>
       } @else if (passwordCtrl.hasError('maxlength')) {
-        <small class="error-text">Password cannot be more than {{ authService.passwordLengths[1] }} characters
-          long.</small>
+        <small class="error-text">{{ 'login.validation.passwordMax' | transloco: { max: authService.passwordLengths[1] } }}</small>
       }
     }
   </div>
@@ -73,11 +69,11 @@
        [class.visible]="regControlsVisible()"
        [class.hiding]="regControlsHiding()">
 
-    <label for="confirmPassword">Confirm Password</label>
+    <label for="confirmPassword">{{ 'login.fields.confirmPassword' | transloco }}</label>
     <input id="confirmPassword" type="password" formControlName="confirmPassword"
            [class.error]="confirmPasswordCtrl.errors && confirmPasswordCtrl.dirty">
     @if (passwordCtrl.dirty && confirmPasswordCtrl.dirty && passwordGroup.hasError('matchingError')) {
-      <small class="error-text">Passwords do not match.</small>
+      <small class="error-text">{{ 'login.validation.passwordMismatch' | transloco }}</small>
     }
   </div>
 
@@ -86,19 +82,19 @@
 
   <button type="submit" [disabled]="isLoading() || authForm.invalid" class="submit-button btn-v1">
     @if (loginMode() == 'LOGIN') {
-      {{ isLoading() ? 'Logging in...' : 'Login' }}
+      {{ (isLoading() ? 'login.status.loggingIn' : 'common.actions.login') | transloco }}
     } @else {
-      {{ isLoading() ? 'Registering...' : 'Register' }}
+      {{ (isLoading() ? 'login.status.registering' : 'common.actions.register') | transloco }}
     }
   </button>
 
   <div class="auth-divider" aria-hidden="true">
     <span></span>
-    <p>OR</p>
+    <p>{{ 'login.status.or' | transloco }}</p>
     <span></span>
   </div>
 
-  @let googleLabel = loginMode() == 'LOGIN' ? 'Sign in with Google' : 'Sign up with Google';
+  @let googleLabel = (loginMode() == 'LOGIN' ? 'login.google.signIn' : 'login.google.signUp') | transloco;
   <button type="button" class="gsi-material-button" (click)="startGoogleLogin()">
     <div class="gsi-material-button-state"></div>
     <div class="gsi-material-button-content-wrapper">

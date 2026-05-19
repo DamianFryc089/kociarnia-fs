@@ -5,7 +5,7 @@ import {Directive, ElementRef, HostListener, input, Renderer2} from '@angular/co
   standalone: true
 })
 export class ShoutDirective {
-  phrases = input.required<string[]>({ alias: 'mwsShout' });
+  phrases = input.required<string[]>({alias: 'mwsShout'});
   cooldown = input<number>(1000);
   chance = input<number>(1);
 
@@ -27,26 +27,13 @@ export class ShoutDirective {
   }
 
   private createPhrase() {
-    const span = this.renderer.createElement('span');
 
     const pool = this.phrases();
     const phrase = pool[Math.floor(Math.random() * pool.length)];
 
-    const textNode = this.renderer.createText(phrase);
-    this.renderer.appendChild(span, textNode);
-
-    this.renderer.addClass(span, 'cat-shout');
 
     const startX = Math.floor(Math.random() * 80) + 10;
     const startY = Math.floor(Math.random() * 80) + 10;
-
-    this.renderer.setStyle(span, 'position', 'absolute');
-    this.renderer.setStyle(span, 'top', startY + '%');
-    this.renderer.setStyle(span, 'left', startX + '%');
-    this.renderer.setStyle(span, 'transform', 'translate(-50%, -50%) scale(0.2)');
-    this.renderer.setStyle(span, 'opacity', '0');
-
-    this.renderer.appendChild(this.el.nativeElement, span);
 
     let baseAngle: number;
 
@@ -67,6 +54,25 @@ export class ShoutDirective {
     const moveY = Math.sin(finalAngle) * dist + 'px';
     const rot = Math.floor(Math.random() * 60 - 30) + 'deg';
 
+    const span = this.createShoutElement(phrase, startX, startY);
+    this.applyAnimation(span, moveX, moveY, rot);
+  }
+
+  private createShoutElement(phrase: string, startX: number, startY: number): HTMLElement {
+    const span = this.renderer.createElement('span');
+    const textNode = this.renderer.createText(phrase);
+    this.renderer.appendChild(span, textNode);
+    this.renderer.addClass(span, 'cat-shout');
+    this.renderer.setStyle(span, 'position', 'absolute');
+    this.renderer.setStyle(span, 'top', startY + '%');
+    this.renderer.setStyle(span, 'left', startX + '%');
+    this.renderer.setStyle(span, 'transform', 'translate(-50%, -50%) scale(0.2)');
+    this.renderer.setStyle(span, 'opacity', '0');
+    this.renderer.appendChild(this.el.nativeElement, span);
+    return span;
+  }
+
+  private applyAnimation(span: HTMLElement, moveX: string, moveY: string, rot: string) {
     requestAnimationFrame(() => {
       this.renderer.setStyle(span, 'transform', `translate(calc(-50% + ${moveX}), calc(-50% + ${moveY})) scale(1.2) rotate(${rot})`);
       this.renderer.setStyle(span, 'opacity', '1');

@@ -3,20 +3,21 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {isPlatformBrowser} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ChessLobbyWsService} from '../../../core/services/chess/chess-lobby-ws.service';
-import {AvailableBoard} from '../../../core/models/chess/chess-lobby.models';
 import {AuthService} from '../../../core/services/auth.service';
 import {debounceTime, distinctUntilChanged, Subject, Subscription} from 'rxjs';
 import {ChatComponent} from '../shared/chat/chat.component';
-import {LobbyChangeRequest, LobbyResponse} from '../../../core/models/chess/chess-lobby-ws.models';
+import {LobbyChangeRequest, LobbyResponse} from '../../../core/models/chess/chess-lobby.models';
 import {ChatMessageIn, ChatMessageOut} from '../../../core/models/chess/chess-chat.models';
 import {ChessBoardService} from '../../../core/services/chess/chess-board.service';
 import {ChessPlayerNameComponent} from '../shared/player-name/chess-player-name.component';
 import {LobbyBoardConfigComponent} from './lobby-board-config/lobby-board-config.component';
+import {TranslocoPipe} from '@jsverse/transloco';
+import {AvailableBoard} from '../../../core/models/chess/chess-board.models';
 
 @Component({
   selector: 'mws-chess-lobby',
   standalone: true,
-  imports: [FormsModule, ChatComponent, ChessPlayerNameComponent, LobbyBoardConfigComponent],
+  imports: [FormsModule, ChatComponent, ChessPlayerNameComponent, LobbyBoardConfigComponent, TranslocoPipe],
   templateUrl: './chess-lobby.component.html',
   styleUrl: './chess-lobby.component.scss'
 })
@@ -61,18 +62,24 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
     return teams?.some(team => team.length == 0) ?? true;
   });
 
-  distinctPlayersInTeams = computed<number>(() =>{
+  distinctPlayersInTeams = computed<number>(() => {
     const teams = this.lobbyState()?.teams;
     if (teams == null) return 0;
     return new Set(teams.flat()).size;
-  })
+  });
 
+  startingTeamTimeSeconds = computed<number>(() => {
+    const teamTimeMillis = this.lobbyState()?.teamTimeMillis;
+    if (teamTimeMillis == null) return -1;
+    if (teamTimeMillis == -1) return -1;
+    return Math.floor(teamTimeMillis / 1000);
+  });
 
   ngOnInit() {
     const lobbyId = this.route.snapshot.paramMap.get('id');
 
     if (isPlatformBrowser(this.platformId) && lobbyId) {
-      this.wsService.connect(lobbyId);
+      this.wsService.connect(lobbyId).then();
 
       this.errorDisconnectSub = this.wsService.onError$.subscribe(() => {
         this.router.navigate(['/chaos-chess']).then(r => r);
@@ -86,7 +93,7 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
       });
 
       this.boardService.getAvailableBoards().subscribe(res => {
-        this.availableBoards.set(res.boards);
+        this.availableBoards.set(res);
         this.syncSelectedBoard();
       });
 
@@ -110,6 +117,22 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
   onNameChange(event: Event) {
     const value = (event.target as HTMLInputElement).value;
     this.nameChange$.next(value);
+  }
+
+
+  onStartingTimeChange(teamTimeSeconds: Event) {
+    let value = Number((teamTimeSeconds.target as HTMLInputElement).value);
+    if (Number.isNaN(value) || value < 0)
+      value = -1;
+
+    if (value != -1 && value < 5)
+      value = 5;
+
+    const state = this.lobbyState();
+    const maxAllowedSeconds = 60 * 60 * 24; // 24h
+    const valueMillis = value === -1 ? -1 : Math.min(value * 1000, 1000 * maxAllowedSeconds);
+    if (state == null || state.teamTimeMillis === valueMillis) return;
+    this.syncLobbyChange({teamTimeMillis: valueMillis});
   }
 
   changeVisibility() {
@@ -204,7 +227,8 @@ export class ChessLobbyComponent implements OnInit, OnDestroy {
       teams: overrides.teams ?? state.teams,
       ownerId: overrides.ownerId ?? state.ownerId,
       name: overrides.name ?? state.name,
-      isOpen: overrides.isOpen ?? state.isOpen
+      isOpen: overrides.isOpen ?? state.isOpen,
+      teamTimeMillis: overrides.teamTimeMillis ?? state.teamTimeMillis
     };
     this.wsService.sendLobbyChange(request);
   }

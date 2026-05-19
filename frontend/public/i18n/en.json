@@ -1,0 +1,247 @@
+{
+  "common": {
+    "actions": {
+      "backToLogin": "Back to login",
+      "cancel": "Cancel",
+      "goBackHome": "Go back home",
+      "login": "Login",
+      "logout": "Logout",
+      "register": "Register",
+      "send": "Send"
+    },
+    "labels": {
+      "developer": "Developer",
+      "findMeOn": "Find me on",
+      "games": "Games",
+      "hello": "Hello,",
+      "language": "Language",
+      "loggedIn": "Logged in:",
+      "losses": "Losses",
+      "online": "Online",
+      "wins": "Wins",
+      "draws": "Draws"
+    },
+    "options": {
+      "changeLanguage": "Change language",
+      "muteSounds": "Mute sounds",
+      "sound50": "Set sound to 50%",
+      "sound100": "Set sound to 100%",
+      "switchToDarkMode": "Switch to Dark Mode",
+      "switchToLightMode": "Switch to Light Mode",
+      "switchToNoPawsMode": "Disable Paws",
+      "switchToPawsMode": "Enable Paws"
+    },
+    "messages": {
+      "underConstruction": "Oops! This section is under construction. Visit regularly so you will not miss new awesome content."
+    }
+  },
+  "home": {
+    "hero": {
+      "descriptionBeforeLink": "Welcome to my digital workshop! This is a collection of chaotic ideas with plenty of cats along the way. Everything is ",
+      "linkText": "open-source on GitHub",
+      "descriptionAfterLink": ", so feel free to explore, enjoy testing things, and let me know what you think!"
+    },
+    "cards": {
+      "chaosChess": {
+        "title": "Chaos Chess",
+        "footer": "Test Your Luck",
+        "description": "Chess, but purely unpredictable. Custom lobbies, non-standard boards, and multi-team chaos."
+      },
+      "dailyCat": {
+        "title": "Daily Cat",
+        "footer": "Meet Your Cat",
+        "description": "Lower your cortisol with a dose of pure cuteness. A freshly delivered cat to your screen every single day."
+      },
+      "catReactions": {
+        "title": "Cat Reactions",
+        "footer": "Explore Reactions",
+        "description": "Searchable database of the best cat reactions. Filter by tags and save your top picks."
+      }
+    },
+    "author": {
+      "title": "About the Author",
+      "bio": "I have a weak spot for logic games and complex puzzles, which makes programming the perfect playground. I enjoy building in Java and Angular, automating repetitive tasks, and sometimes just building random things for no reason. :3"
+    },
+    "contact": {
+      "github": "GitHub",
+      "contactMe": "Contact Me"
+    }
+  },
+  "login": {
+    "tabs": {
+      "login": "Login",
+      "register": "Register"
+    },
+    "fields": {
+      "username": "Username",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm Password"
+    },
+    "status": {
+      "loggingIn": "Logging in...",
+      "registering": "Registering...",
+      "or": "OR",
+      "registered": "Account registered!"
+    },
+    "google": {
+      "signIn": "Sign in with Google",
+      "signUp": "Sign up with Google",
+      "finishing": "Finishing Google login...",
+      "failed": "Google login failed"
+    },
+    "validation": {
+      "usernameRequired": "Username is required.",
+      "usernameMin": "Username must be at least {{min}} characters long.",
+      "usernameMax": "Username cannot be more than {{max}} characters long.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Please enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordMin": "Password must be at least {{min}} characters long.",
+      "passwordMax": "Password cannot be more than {{max}} characters long.",
+      "passwordMismatch": "Passwords do not match."
+    }
+  },
+  "error": {
+    "notFound": {
+      "message": "Oops! Page not found. The page you are looking for might have been removed or never existed."
+    }
+  },
+  "layout": {
+    "header": {
+      "helloUser": {
+        "before": "Hello, ",
+        "after": "\u200B"
+      }
+    },
+    "footer": {
+      "createdBy": "Damian Fryc — made with love for cats"
+    }
+  },
+  "profile": {
+    "loggedInUser": {
+      "before": "Logged in: ",
+      "after": "\u200B"
+    }
+  },
+  "chess": {
+    "menu": {
+      "join": "Join",
+      "createLobby": "Create Lobby",
+      "joinLobbyTitle": "Join a Lobby",
+      "joinLobbyPlaceholder": "Enter lobby id (e.g., 12345)",
+      "newGameTitle": "New Game",
+      "loginHint": "Log in to create games",
+      "joinGameTitle": "Join a Game",
+      "joinGamePlaceholder": "Enter game id (e.g., 12345)",
+      "freeplayTitle": "Freeplay",
+      "freeplayButton": "Play against yourself",
+      "freeplayHint": "Currently not available :(",
+      "openLobbiesTitle": "Open Lobbies",
+      "ownerLabel": "owner:",
+      "playersCount": "players",
+      "emptyLobbies": "Looking for a match? Create the first lobby and wait for opponents!",
+      "aboutTitle": "About ChaosChess",
+      "aboutP1": "Welcome to ChaosChess. Want unpredictable chess without a million openings and endless theory? That is exactly why I started building it.",
+      "aboutP2": "Right now you can create multiple board variants with different team counts, including classic chess, Los Alamos, Chess960, and Double Chess. Some variants also support fixed or random seeds for their starting positions.",
+      "aboutP3": "You can create lobbies, play solo, with friends, or other players. Keep the lobby public if you want others to join. Lobbies and games include chat, so be respectful.",
+      "aboutP4": "Mobile is supported, and everything should render properly. In the future I plan to ship a PWA so you can play offline without opening a browser. Match history and freeplay are on the roadmap, plus REAL CHAOS!",
+      "aboutP5": "Check back from time to time, and try it with your friends. Got ideas? Email me."
+    },
+    "lobby": {
+      "startGame": "Start Game",
+      "startGameSolo": "Start Game Solo",
+      "private": "Private",
+      "public": "Public",
+      "gameOptions": "Game Options",
+      "everyoneCanEdit": "Everyone can edit",
+      "onlyHostCanEdit": "Only host can edit",
+      "teams": "Teams",
+      "teamsCount": "Teams: {{count}}",
+      "size": "Size",
+      "sizeValue": "Size: {{width}}x{{height}}",
+      "team": "Team",
+      "teamWithNumber": "Team {{number}}",
+      "noPlayersYet": "No players yet",
+      "inLobby": "In Lobby",
+      "inLobbyCount": "In Lobby ({{count}})",
+      "host": "HOST",
+      "connecting": "Connecting...",
+      "startingTime": "Starting Team Time (s):"
+    },
+    "boardConfig": {
+      "variant": "Variant",
+      "seed": "Seed",
+      "seedPlaceholder": "Enter 1–{{max}} or 0 to randomize"
+    },
+    "chat": {
+      "title": "Chat",
+      "placeholder": "Type something...",
+      "channel": {
+        "GLOBAL": "Global",
+        "TEAM": "Team",
+        "ENEMY": "Enemy"
+      }
+    },
+    "game": {
+      "playerOrder": "PLAYER ORDER",
+      "turnWithNumber": "Turn: {{turn}}",
+
+      "teamsTitle": "Teams",
+      "teamsStatus": {
+        "PLAYING": "Playing",
+        "WON": "Won",
+        "LOST": "Lost",
+        "DREW": "Drew"
+      },
+
+      "offersTitle": "Offers:",
+      "accept": "Accept",
+      "decline": "Decline",
+      "draw": "Draw",
+      "undo": "Undo",
+      "resign": "Resign",
+      "rotate": "Rotate",
+
+      "player": "Player",
+      "proposesTitle": "proposes a",
+      "proposes":{
+        "DRAW": "draw",
+        "UNDO": "undo",
+        "RESIGN": "resignation"
+      },
+      "forTeam": "for team",
+
+      "endStatus": {
+        "WON_SINGLE": "PLAYER WON!",
+        "WON_PLURAL": "PLAYERS WON!",
+        "DREW_PLURAL": "PLAYERS DREW!",
+        "DREW_SINGLE": "PLAYER DREW!"
+      }
+    }
+  }
+  ,
+  "dailyCat": {
+    "labels": {
+      "cat": "Cat",
+      "placeholder": "Placeholder Cat"
+    },
+    "upload": {
+      "selectImage": "Select an image",
+      "submit": "Submit"
+    },
+    "sidebar": {
+      "menu": "Menu",
+      "todaysCat": "Today's Cat",
+      "favourites": "Favourites",
+      "uploadCat": "Upload Cat",
+      "lastFavourites": "Last Favourites",
+      "lastFeatured": "Last Featured",
+      "noCats": "No cats to show"
+    },
+    "todays": {
+      "errorFallback": "No Featured Cat Available, here is Brysiek instead!",
+      "loading": "Loading..."
+    }
+  }
+}

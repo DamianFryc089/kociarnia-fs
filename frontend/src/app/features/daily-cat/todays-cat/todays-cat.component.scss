@@ -1,0 +1,11 @@
+:host{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.toggled{
+  transform: scale(1.2);
+}

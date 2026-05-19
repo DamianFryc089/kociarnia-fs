@@ -6,9 +6,9 @@ import {
   LobbyChangeRequest,
   LobbyResponse,
   WsMessage
-} from '../../models/chess/chess-lobby-ws.models';
+} from '../../models/chess/chess-lobby.models';
 import {ChatMessageIn, ChatMessageOut} from '../../models/chess/chess-chat.models';
-import {EnvDataService} from '../env-data.service';
+import {ApiConfigService} from '../api-config.service';
 import {BaseWsService} from '../base-ws.service';
 
 @Injectable({
@@ -16,18 +16,18 @@ import {BaseWsService} from '../base-ws.service';
 })
 export class ChessLobbyWsService extends BaseWsService {
   private readonly auth = inject(AuthService);
-  private readonly envData = inject(EnvDataService);
-  private readonly WS_API_URL = this.envData.getWSUrl + '/ws/lobbies';
+  private readonly apiConf = inject(ApiConfigService);
+  private readonly WS_API_URL = this.apiConf.wsUrl + '/lobbies';
 
   public lobbyState$ = new Subject<LobbyResponse>();
   public chatMessages$ = new Subject<ChatMessageOut>();
   public gameCreated$ = new Subject<CreateGameResponse>();
 
   protected buildUrl(lobbyId: string): string {
-    const token = this.auth.currentUser()?.token;
     let wsUrl = `${this.WS_API_URL}/${lobbyId}`;
+    const token = this.auth.accessToken;
     if (token) {
-      wsUrl += `?token=${token}`;
+      wsUrl += `?accessToken=${token}`;
     }
     return wsUrl;
   }

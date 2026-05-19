@@ -1,0 +1,16 @@
+@for (cat of favouriteCatsFull(); track cat.id) {
+  <div class="fav-image max-w-1/9 min-w-48 aspect-square grow
+        overflow-hidden hover:scale-105 hover:rotate-3 transition-transform">
+    <mws-image-switch [src]="cat.thumbnailUrl" alt="{{ 'dailyCat.labels.cat' | transloco }}" imgClass="object-cover! rounded-lg" (click)="makeFullscreen(cat)"/>
+  </div>
+}
+
+@if (fullscreenCat(); as cat) {
+  @if (cat.imageUrl) {
+    <div class="fullscreen-overlay" (click)="makeFullscreen(null)">
+        <div class="size-5/6">
+          <mws-image-switch [src]="cat.imageUrl" alt="{{ 'dailyCat.labels.cat' | transloco }}" imgClass="rounded-lg"/>
+        </div>
+    </div>
+  }
+}

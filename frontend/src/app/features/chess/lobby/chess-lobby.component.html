@@ -2,7 +2,7 @@
   <header class="lobby-header">
     <div class="title-group">
       <button (click)="changeVisibility()" class="btn-v1" [disabled]="!isOwner()">
-        {{ lobbyState()?.isPrivate ? 'Private' : 'Public' }}
+        {{ (lobbyState()?.isPrivate ? 'chess.lobby.private' : 'chess.lobby.public') | transloco }}
       </button>
       @if (!isEditing()) {
         <span class="editable-name" (click)="isEditing.set(isOwner() && true)">
@@ -23,52 +23,65 @@
       <h1 class="accent">#{{ state.lobbyId }}</h1>
     </div>
     <button (click)="startGame()" class="btn-v1" [disabled]="teamEmpty() || !isOwner()">
-      Start Game {{ distinctPlayersInTeams() > 1 ? "" : "Solo" }}
+      {{ (distinctPlayersInTeams() > 1 ? 'chess.lobby.startGame' : 'chess.lobby.startGameSolo') | transloco }}
     </button>
   </header>
 
   <div class="lobby-main">
     <div class="card-dark game-settings">
       <div class="settings-header">
-        <h3>Game Options</h3>
+        <h3>{{ 'chess.lobby.gameOptions' | transloco }}</h3>
         <span>
               <button class="btn-v1 openness-button" (click)="changeLobbyOpenness()" [disabled]="!isOwner()">
-                {{ lobbyState()?.isOpen ? 'Everyone can edit' : 'Only host can edit' }}
+                {{ (lobbyState()?.isOpen ? 'chess.lobby.everyoneCanEdit' : 'chess.lobby.onlyHostCanEdit') | transloco }}
               </button>
             </span>
       </div>
 
-      <mws-lobby-board-config
-        [availableBoards]="availableBoards()"
-        [selectedBoardId]="selectedBoardId"
-        [boardSeed]="state.boardSeed"
-        [disabled]="!canEditGame()"
-        (boardChanged)="onBoardChange($event)"
-        (seedChanged)="onSeedChange($event)"
-      />
+      <div class="board-config-row card-dark">
+        <mws-lobby-board-config
+          [availableBoards]="availableBoards()"
+          [selectedBoardId]="selectedBoardId"
+          [boardSeed]="state.boardSeed"
+          [disabled]="!canEditGame()"
+          (boardChanged)="onBoardChange($event)"
+          (seedChanged)="onSeedChange($event)"
+        />
+
+        @if (selectedBoard(); as board) {
+          <div class="board-info">
+            <p>{{ board.description }}</p>
+            <div class="stats">
+              <span>{{ 'chess.lobby.teamsCount' | transloco: {count: board.requiredTeams} }}</span>
+              <span>{{ 'chess.lobby.sizeValue' | transloco: {width: board.width, height: board.height} }}</span>
+            </div>
+          </div>
+        }
+      </div>
 
       @if (selectedBoard(); as board) {
-        <div class="card-dark board-info">
-          <p>{{ board.description }}</p>
-          <div class="stats">
-            <span>Teams: <b>{{ board.requiredTeams }}</b></span>
-            <span>Size: <b>{{ board.width }}x{{ board.height }}</b></span>
+        <div class="game-custom-settings card-dark">
+          <div class="starting-time-setting" >
+            <label for="teamTime"> {{ 'chess.lobby.startingTime' | transloco }}</label>
+            <input type="number" id="teamTime" name="startingTime" [value]="startingTeamTimeSeconds()"
+                   (input)="onStartingTimeChange($event)" [disabled]="!canEditGame()" class="starting-time-input"/>
           </div>
         </div>
 
         <div class="teams-container">
           @for (team of lobbyState()?.teams; track $index; let teamIdx = $index) {
             <div class="card-white team-slot">
-              <h3 [style.color]="'var(--team-' + teamIdx + '-color) !important'">Team {{ teamIdx + 1 }}</h3>
+              <h3
+                [style.color]="'var(--team-' + teamIdx + '-color) !important'">{{ 'chess.lobby.teamWithNumber' | transloco: {number: teamIdx + 1} }}</h3>
 
               <div class="team-members">
                 @for (playerId of team; track $index; let playerIdx = $index) {
                   <div class="card-white member">
                     <span>{{ playerIdx + 1 }}. <mws-chess-player-name [id]="playerId" [nameOnly]="true"/></span>
-                    <button class="btn-v1" (click)="removePlayerFromTeam(teamIdx, playerIdx)">×</button>
+                    <button class="btn-v1" (click)="removePlayerFromTeam(teamIdx, playerIdx)">x</button>
                   </div>
                 } @empty {
-                  <p>No players yet</p>
+                  <p>{{ 'chess.lobby.noPlayersYet' | transloco }}</p>
                 }
               </div>
 
@@ -95,14 +108,14 @@
 
     <div class="user-sidebar">
       <div class="card-dark players-card">
-        <h3>In Lobby ({{ state.playersInLobby.length }})</h3>
+        <h3>{{ 'chess.lobby.inLobbyCount' | transloco: {count: state.playersInLobby.length} }}</h3>
         <div class="players-container">
           @for (playerId of state.playersInLobby; track playerId) {
             <div class="player-in-lobby">
               &cir;
               <mws-chess-player-name [id]="playerId" (dblclick)="setNewOwner(playerId)"/>
               @if (playerId === state.ownerId) {
-                - <span class="tag">HOST</span>
+                - <span class="tag">{{ 'chess.lobby.host' | transloco }}</span>
               }
             </div>
           }
@@ -116,6 +129,6 @@
 } @else {
   <div class="loading-screen">
     <div class="spinner"></div>
-    <p>Connecting...</p>
+    <p>{{ 'chess.lobby.connecting' | transloco }}</p>
   </div>
 }
